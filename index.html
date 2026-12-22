@@ -96,14 +96,16 @@
             line-height: 1.45;
         }
         .pr-section-title {
-            font-size: 9.5pt;
+            font-size: 9.2pt;
             font-weight: 800;
             color: #0c4a6e;
             text-transform: uppercase;
             letter-spacing: 0.04em;
             border-bottom: 1.5px solid #cbd5e1;
             padding-bottom: 3px;
-            margin: 12px 0 6px 0;
+            margin: 11px 0 5px 0;
+            break-after: avoid;
+            page-break-after: avoid;
         }
         .pr-kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 10px; }
         .pr-kpi-card {
@@ -134,7 +136,17 @@
         .pr-chart-box img { width: 100%; height: auto; display: block; }
         .pr-signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 26px; padding-top: 4px; }
         .pr-sig-line { border-top: 1px solid #334155; padding-top: 4px; text-align: center; font-size: 8pt; color: #334155; }
-        .pr-footer-note { margin-top: 10px; font-size: 7pt; color: #64748b; text-align: right; }
+        .pr-footer-note { margin-top: 8px; font-size: 6.9pt; color: #475569; text-align: left; line-height: 1.4; }
+        .pr-table-compact { font-size: 7.3pt; }
+        .pr-table-compact th, .pr-table-compact td { padding: 3px 5px; }
+        .pr-table-compact th { font-size: 6.8pt; }
+        .pr-row-group td { background: #e0f2fe !important; font-weight: 800; color: #0c4a6e; font-size: 7.4pt; }
+        .pr-row-date td { background: #e2e8f0 !important; font-weight: 800; color: #0f172a; font-size: 7.3pt; }
+        .pr-badge-sec { display: inline-block; font-size: 6.2pt; font-weight: 700; padding: 0.5px 3.5px; border-radius: 3px; background: #e2e8f0; color: #475569; margin-left: 3px; }
+        .pr-badge-src { display: inline-block; font-size: 6.2pt; font-weight: 700; padding: 0.5px 4px; border-radius: 3px; background: #f0f9ff; color: #0369a1; border: 1px solid #bae6fd; white-space: nowrap; }
+        .pr-badge-src.hr { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+        .pr-badge-src.clk { background: #f0fdfa; color: #0f766e; border-color: #99f6e4; }
+        .pr-badge-src.est { background: #f8fafc; color: #475569; border-color: #cbd5e1; }
         .pr-block { break-inside: avoid; page-break-inside: avoid; }
 
         @media print {
@@ -149,7 +161,7 @@
             #print-report-root thead { display: table-header-group; }
             #print-report-root tfoot { display: table-row-group; }
             #print-report-root tr { break-inside: avoid; page-break-inside: avoid; }
-            .pr-header, .pr-table th, .pr-kpi-card, .pr-filter-strip, .pr-table tbody tr:nth-child(even) {
+            .pr-header, .pr-table th, .pr-kpi-card, .pr-filter-strip, .pr-table tbody tr:nth-child(even), .pr-row-group td, .pr-row-date td, .pr-badge-sec, .pr-badge-src {
                 -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
             }
         }
@@ -922,19 +934,31 @@
                             <input type="checkbox" id="rep-opt-sectors" checked onchange="updateReportPreview()" class="w-4 h-4 rounded accent-sky-700">
                             <span>Resumo por Setor</span>
                         </label>
-                        <label class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 cursor-pointer">
-                            <input type="checkbox" id="rep-opt-by-equip" checked onchange="updateReportPreview()" class="w-4 h-4 rounded accent-sky-700">
-                            <span>Totais por Equipamento</span>
+                        <label class="flex items-center gap-2 bg-sky-50/70 border border-sky-200 rounded-xl px-3 py-2 cursor-pointer">
+                            <input type="checkbox" id="rep-opt-linked" checked onchange="updateReportPreview()" class="w-4 h-4 rounded accent-sky-700">
+                            <span class="text-navy">Vazão por conjunto (resumo)</span>
+                        </label>
+                        <label class="flex items-center gap-2 bg-sky-50/70 border border-sky-200 rounded-xl px-3 py-2 cursor-pointer">
+                            <input type="checkbox" id="rep-opt-hydro-flow" checked onchange="updateReportPreview()" class="w-4 h-4 rounded accent-sky-700">
+                            <span class="text-navy">Vazão por hidrômetro (m³/dia e m³/h)</span>
+                        </label>
+                        <label class="flex items-center gap-2 bg-sky-50/70 border border-sky-200 rounded-xl px-3 py-2 cursor-pointer">
+                            <input type="checkbox" id="rep-opt-daily-detail" checked onchange="updateReportPreview()" class="w-4 h-4 rounded accent-sky-700">
+                            <span class="text-navy">Detalhe por dia (conjuntos e hidrômetros)</span>
                         </label>
                         <label class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 cursor-pointer">
+                            <input type="checkbox" id="rep-opt-by-equip" checked onchange="updateReportPreview()" class="w-4 h-4 rounded accent-sky-700">
+                            <span>Totais por equipamento</span>
+                        </label>
+                        <label class="flex items-center gap-2 bg-sky-50/70 border border-sky-200 rounded-xl px-3 py-2 cursor-pointer">
                             <input type="checkbox" id="rep-opt-table" checked onchange="updateReportPreview()" class="w-4 h-4 rounded accent-sky-700">
-                            <span>Tabela detalhada de leituras</span>
+                            <span class="text-navy">Todas as leituras (tabela completa)</span>
                         </label>
                         <label class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 cursor-pointer">
                             <input type="checkbox" id="rep-opt-charts" onchange="updateReportPreview()" class="w-4 h-4 rounded accent-sky-700">
                             <span>Gráficos (Volume e Horas)</span>
                         </label>
-                        <label class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 cursor-pointer">
+                        <label class="sm:col-span-2 flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 cursor-pointer">
                             <input type="checkbox" id="rep-opt-signatures" checked onchange="updateReportPreview()" class="w-4 h-4 rounded accent-sky-700">
                             <span>Linhas de assinatura</span>
                         </label>
@@ -956,7 +980,7 @@
                         <span>Baixar PDF (.pdf)</span>
                     </button>
                 </div>
-                <p id="rep-offline-hint" class="text-[11px] text-slate-500 text-right">“Imprimir / Salvar PDF” funciona offline. “Baixar PDF (.pdf)” gera o arquivo direto (requer internet para carregar o jsPDF).</p>
+                <p id="rep-offline-hint" class="text-[11px] text-slate-500 text-right">Os dois botões incluem todas as leituras, vazão por conjunto e vazão por hidrômetro (m³/dia e m³/h). “Imprimir / Salvar PDF” funciona 100% offline.</p>
             </div>
         </div>
     </div>
@@ -2944,20 +2968,42 @@
             populateReportEquipOptions(null);
             updateReportPreview();
         }
+        function getReportBoolPref(prefs, key, fallback) {
+            return typeof prefs[key] === 'boolean' ? prefs[key] : fallback;
+        }
         function openReportModal(source = 'global') {
             const prefs = loadReportPrefs();
             document.getElementById('rep-location').value = prefs.location || '';
             document.getElementById('rep-sort').value = prefs.sort || 'asc';
             if (prefs.orientation === 'portrait') document.getElementById('rep-orient-portrait').checked = true;
             else document.getElementById('rep-orient-landscape').checked = true;
+
+            document.getElementById('rep-opt-kpis').checked = getReportBoolPref(prefs, 'optKpis', true);
+            document.getElementById('rep-opt-sectors').checked = getReportBoolPref(prefs, 'optSectors', true);
+            document.getElementById('rep-opt-linked').checked = getReportBoolPref(prefs, 'optLinked', true);
+            document.getElementById('rep-opt-hydro-flow').checked = getReportBoolPref(prefs, 'optHydroFlow', true);
+            document.getElementById('rep-opt-daily-detail').checked = getReportBoolPref(prefs, 'optDailyDetail', true);
+            document.getElementById('rep-opt-by-equip').checked = getReportBoolPref(prefs, 'optByEquip', true);
+            document.getElementById('rep-opt-table').checked = getReportBoolPref(prefs, 'optTable', true);
+            document.getElementById('rep-opt-charts').checked = getReportBoolPref(prefs, 'optCharts', false);
+            document.getElementById('rep-opt-signatures').checked = getReportBoolPref(prefs, 'optSignatures', true);
+
             const b = getReadingsDateBounds();
             populateReportSectorOptions(source === 'historico' ? document.getElementById('hist-filter-sector').value : 'Todos');
             document.getElementById('rep-type').value = source === 'historico' ? document.getElementById('hist-filter-type').value : 'Todos';
             const histEquip = source === 'historico' ? document.getElementById('hist-filter-equip').value : 'Todos';
             populateReportEquipOptions(histEquip !== 'Todos' ? [histEquip] : null);
-            document.getElementById('rep-date-from').value = b.minDate;
-            document.getElementById('rep-date-to').value = b.maxDate;
-            highlightReportPreset('all');
+            const hFrom = source === 'historico' ? document.getElementById('hist-filter-from').value : '';
+            const hTo = source === 'historico' ? document.getElementById('hist-filter-to').value : '';
+            if (source === 'historico' && (hFrom || hTo)) {
+                document.getElementById('rep-date-from').value = hFrom || b.minDate;
+                document.getElementById('rep-date-to').value = hTo || b.maxDate;
+                highlightReportPreset(null);
+            } else {
+                document.getElementById('rep-date-from').value = b.minDate;
+                document.getElementById('rep-date-to').value = b.maxDate;
+                highlightReportPreset('all');
+            }
             updateReportPreview();
             document.getElementById('modal-report').classList.remove('hidden');
             safeIcons();
@@ -2974,73 +3020,407 @@
                 orientation: document.getElementById('rep-orient-portrait').checked ? 'portrait' : 'landscape',
                 optKpis: document.getElementById('rep-opt-kpis').checked,
                 optSectors: document.getElementById('rep-opt-sectors').checked,
+                optLinked: document.getElementById('rep-opt-linked').checked,
+                optHydroFlow: document.getElementById('rep-opt-hydro-flow').checked,
+                optDailyDetail: document.getElementById('rep-opt-daily-detail').checked,
                 optByEquip: document.getElementById('rep-opt-by-equip').checked,
                 optTable: document.getElementById('rep-opt-table').checked,
                 optCharts: document.getElementById('rep-opt-charts').checked,
                 optSignatures: document.getElementById('rep-opt-signatures').checked
             };
         }
+        function formatHoursHM(hoursVal) {
+            if (!Number.isFinite(hoursVal) || hoursVal <= 0) return '—';
+            const totalMin = Math.round(hoursVal * 60);
+            const h = Math.floor(totalMin / 60);
+            const m = totalMin % 60;
+            if (h === 0) return `${m}min`;
+            return m > 0 ? `${h}h ${String(m).padStart(2, '0')}m` : `${h}h`;
+        }
         function computeReportData(cfg) {
             const eqMap = Object.fromEntries(state.equipments.map(e => [e.id, e]));
+            const prevMap = buildPrevReadingMap();
             const invalidRange = Boolean(cfg.dateFrom && cfg.dateTo && cfg.dateFrom > cfg.dateTo);
             const selectedIds = Array.isArray(cfg.equipmentIds) ? new Set(cfg.equipmentIds) : null;
-            const filtered = (invalidRange || (selectedIds && selectedIds.size === 0)) ? [] : state.readings.filter(r => {
+
+            // Leituras no intervalo de datas (usadas como referência de horímetros vinculados se apenas hidrômetros forem filtrados)
+            const dateRangeReadings = invalidRange ? [] : state.readings.filter(r => {
+                const eq = eqMap[r.equipmentId];
+                if (!eq) return false;
+                const key = getLocalDateKey(r.dateTime);
+                if (cfg.dateFrom && key < cfg.dateFrom) return false;
+                if (cfg.dateTo && key > cfg.dateTo) return false;
+                return true;
+            });
+
+            const filtered = (invalidRange || (selectedIds && selectedIds.size === 0)) ? [] : dateRangeReadings.filter(r => {
                 const eq = eqMap[r.equipmentId];
                 if (!eq) return false;
                 if (cfg.sector !== 'Todos' && eq.sector !== cfg.sector) return false;
                 if (cfg.type !== 'Todos' && eq.type !== cfg.type) return false;
                 if (selectedIds && !selectedIds.has(r.equipmentId)) return false;
-                const key = getLocalDateKey(r.dateTime);
-                if (cfg.dateFrom && key < cfg.dateFrom) return false;
-                if (cfg.dateTo && key > cfg.dateTo) return false;
                 return true;
             }).sort((a, b) => cfg.sort === 'desc' ? compareReadings(b, a) : compareReadings(a, b));
 
+            // Indexação de leituras por equipamento (filtradas e por intervalo de datas)
+            const hrsSelectedByEq = {};
+            const hrsRangeByEq = {};
+            const hrsSelectedByDateEq = {};
+            const hrsRangeByDateEq = {};
+            dateRangeReadings.forEach(r => {
+                const eq = eqMap[r.equipmentId];
+                if (!eq || eq.type !== 'horimetro') return;
+                const dk = getLocalDateKey(r.dateTime) || 'sem-data';
+                hrsRangeByEq[eq.id] = (hrsRangeByEq[eq.id] || 0) + (r.diff || 0);
+                if (!hrsRangeByDateEq[dk]) hrsRangeByDateEq[dk] = {};
+                hrsRangeByDateEq[dk][eq.id] = (hrsRangeByDateEq[dk][eq.id] || 0) + (r.diff || 0);
+            });
+
             let totalVolPrimary = 0, totalVolSecondary = 0, totalHours = 0, rolloverCount = 0, negativeCount = 0, overLimitCount = 0, hasSecondary = false;
             const secMap = {}, eqAgg = {}, opsSet = new Set();
+            const readingFlowMap = {};
+
             filtered.forEach(r => {
-                const eq = eqMap[r.equipmentId]; if (!eq) return;
+                const eq = eqMap[r.equipmentId];
+                if (!eq) return;
+                const dk = getLocalDateKey(r.dateTime) || 'sem-data';
                 if (r.operator) opsSet.add(r.operator.trim());
                 if (!secMap[eq.sector]) secMap[eq.sector] = { sector: eq.sector, count: 0, volPrimary: 0, volSecondary: 0, hours: 0 };
                 secMap[eq.sector].count++;
                 if (!eqAgg[eq.id]) eqAgg[eq.id] = { eq, readings: [], totalReal: 0 };
-                eqAgg[eq.id].readings.push(r); eqAgg[eq.id].totalReal += (r.diff || 0);
-                if (r.isRollover) rolloverCount++; else if (r.diff < 0) negativeCount++; else if (eq.alertLimit && r.diff > eq.alertLimit) overLimitCount++;
+                eqAgg[eq.id].readings.push(r);
+                eqAgg[eq.id].totalReal += (r.diff || 0);
+                if (r.isRollover) rolloverCount++;
+                else if (r.diff < 0) negativeCount++;
+                else if (eq.alertLimit && r.diff > eq.alertLimit) overLimitCount++;
+
                 if (eq.type === 'hidrometro') {
                     if (isEquipmentIncludedInTotals(eq)) { totalVolPrimary += (r.diff || 0); secMap[eq.sector].volPrimary += (r.diff || 0); }
                     else { hasSecondary = true; totalVolSecondary += (r.diff || 0); secMap[eq.sector].volSecondary += (r.diff || 0); }
-                } else { totalHours += (r.diff || 0); secMap[eq.sector].hours += (r.diff || 0); }
-            });
-            const linkedSets = computeLinkedSets(filtered, selectedIds);
-            let flowVol = 0, flowHrs = 0;
-            if (linkedSets.length > 0) linkedSets.forEach(s => { if (isEquipmentIncludedInTotals(s.eq) && s.vol > 0 && s.hrs > 0) { flowVol += s.vol; flowHrs += s.hrs; } });
-            else Object.values(secMap).forEach(s => { if (s.volPrimary > 0 && s.hours > 0) { flowVol += s.volPrimary; flowHrs += s.hours; } });
 
-            const sectorSummary = Object.values(secMap).map(s => ({ ...s, flow: (s.volPrimary > 0 && s.hours > 0) ? s.volPrimary / s.hours : null }));
-            const equipSummary = Object.values(eqAgg).map(item => {
-                const chron = item.readings.slice().sort(compareReadings);
-                return { eq: item.eq, count: chron.length, firstPrev: chron[0].previousValue, lastCurr: chron[chron.length - 1].currentValue, totalReal: item.totalReal, unit: getUnit(item.eq.type) };
+                    const prevR = prevMap[r.id];
+                    if (prevR) {
+                        const el = getElapsedInfo(prevR.dateTime, r.dateTime);
+                        if (el && !el.negative && el.diffMin > 0) {
+                            const h = el.diffMin / 60;
+                            readingFlowMap[r.id] = {
+                                hours: h,
+                                label: el.label,
+                                m3h: (r.diff >= 0) ? (r.diff / h) : null,
+                                clockMarked: Boolean(r.clockMarked)
+                            };
+                        }
+                    }
+                } else {
+                    totalHours += (r.diff || 0);
+                    secMap[eq.sector].hours += (r.diff || 0);
+                    hrsSelectedByEq[eq.id] = (hrsSelectedByEq[eq.id] || 0) + (r.diff || 0);
+                    if (!hrsSelectedByDateEq[dk]) hrsSelectedByDateEq[dk] = {};
+                    hrsSelectedByDateEq[dk][eq.id] = (hrsSelectedByDateEq[dk][eq.id] || 0) + (r.diff || 0);
+                }
             });
+
+            // Quantidade de dias do período
             let periodDays = 1;
             if (cfg.dateFrom && cfg.dateTo && !invalidRange) {
                 const d1 = parseLocalDateTime(cfg.dateFrom + 'T00:00');
                 const d2 = parseLocalDateTime(cfg.dateTo + 'T00:00');
                 if (d1 && d2) periodDays = Math.max(1, Math.round((d2.getTime() - d1.getTime()) / 86400000) + 1);
             } else if (filtered.length > 0) {
-                const dateKeys = filtered.map(r => getLocalDateKey(r.dateTime)).filter(Boolean).sort();
-                if (dateKeys.length > 1) {
-                    const d1 = parseLocalDateTime(dateKeys[0] + 'T00:00');
-                    const d2 = parseLocalDateTime(dateKeys[dateKeys.length - 1] + 'T00:00');
+                const dateKeysAll = filtered.map(r => getLocalDateKey(r.dateTime)).filter(Boolean).sort();
+                if (dateKeysAll.length > 1) {
+                    const d1 = parseLocalDateTime(dateKeysAll[0] + 'T00:00');
+                    const d2 = parseLocalDateTime(dateKeysAll[dateKeysAll.length - 1] + 'T00:00');
                     if (d1 && d2) periodDays = Math.max(1, Math.round((d2.getTime() - d1.getTime()) / 86400000) + 1);
                 }
             }
+
+            // Datas presentes nas leituras filtradas
+            const filteredDateKeys = Array.from(new Set(filtered.map(r => getLocalDateKey(r.dateTime) || 'sem-data')))
+                .sort((a, b) => cfg.sort === 'desc' ? b.localeCompare(a) : a.localeCompare(b));
+
+            // Conjuntos vinculados (resumo no período e dia a dia)
+            const linkedSets = [];
+            const linkedSetsDaily = [];
+            let hasAnyHrsFallback = false;
+
+            state.equipments.forEach(eq => {
+                if (eq.type !== 'hidrometro') return;
+                if (eq.active === false && !eqAgg[eq.id]) return;
+                const linkedIds = getLinkedHorimetroIds(eq);
+                if (!linkedIds.length) return;
+                const hasHydroSel = !selectedIds || selectedIds.has(eq.id);
+                const hasAnyHrSel = !selectedIds || linkedIds.some(hid => selectedIds.has(hid));
+                if (selectedIds && !hasHydroSel && !hasAnyHrSel) return;
+                if (!eqAgg[eq.id] && !linkedIds.some(hid => eqAgg[hid])) return;
+
+                const vol = eqAgg[eq.id] ? eqAgg[eq.id].totalReal : 0;
+                const hrsSel = linkedIds.reduce((acc, hid) => acc + (hrsSelectedByEq[hid] || 0), 0);
+                const hrInFilterScope = linkedIds.some(hid => {
+                    const he = eqMap[hid];
+                    if (!he) return false;
+                    if (cfg.sector !== 'Todos' && he.sector !== cfg.sector) return false;
+                    if (cfg.type !== 'Todos' && he.type !== cfg.type) return false;
+                    if (selectedIds && !selectedIds.has(hid)) return false;
+                    return true;
+                });
+                const hrsRange = linkedIds.reduce((acc, hid) => acc + (hrsRangeByEq[hid] || 0), 0);
+                const useFallback = (!hrInFilterScope && hrsSel === 0 && hrsRange > 0);
+                if (useFallback) hasAnyHrsFallback = true;
+                const hrs = useFallback ? hrsRange : hrsSel;
+                const codes = linkedIds.map(hid => eqMap[hid]?.code).filter(Boolean);
+
+                const setObj = {
+                    eq,
+                    linkedIds,
+                    codes,
+                    vol,
+                    hrs,
+                    avgVolPerDay: vol / periodDays,
+                    avgHrsPerDay: hrs / periodDays,
+                    hrsFromFallback: useFallback,
+                    flow: (vol >= 0 && hrs > 0) ? (vol / hrs) : null
+                };
+                linkedSets.push(setObj);
+            });
+
+            filteredDateKeys.forEach(dk => {
+                linkedSets.forEach(s => {
+                    const hReads = (eqAgg[s.eq.id]?.readings || []).filter(r => (getLocalDateKey(r.dateTime) || 'sem-data') === dk);
+                    const hrMapSrc = s.hrsFromFallback ? (hrsRangeByDateEq[dk] || {}) : (hrsSelectedByDateEq[dk] || {});
+                    const hrsDay = s.linkedIds.reduce((acc, hid) => acc + (hrMapSrc[hid] || 0), 0);
+                    const activeCodesDay = s.linkedIds.filter(hid => (hrMapSrc[hid] || 0) !== 0).map(hid => eqMap[hid]?.code).filter(Boolean);
+                    const hasAnyDay = hReads.length > 0 || s.linkedIds.some(hid => (hrMapSrc[hid] !== undefined && hrMapSrc[hid] !== 0));
+                    if (!hasAnyDay) return;
+                    const volDay = hReads.reduce((acc, r) => acc + (r.diff || 0), 0);
+                    linkedSetsDaily.push({
+                        dateKey: dk,
+                        eq: s.eq,
+                        codes: activeCodesDay.length ? activeCodesDay : s.codes,
+                        hasHydroRead: hReads.length > 0,
+                        vol: volDay,
+                        hrs: hrsDay,
+                        hrsFromFallback: s.hrsFromFallback,
+                        flow: (hReads.length > 0 && volDay >= 0 && hrsDay > 0) ? (volDay / hrsDay) : null
+                    });
+                });
+            });
+
+            // Vazão por Hidrômetro — Resumo (m³/dia e m³/h) e Dia a Dia
+            const hydroEquips = Object.values(eqAgg)
+                .filter(item => item.eq.type === 'hidrometro')
+                .sort((a, b) => {
+                    const sc = String(a.eq.sector || '').localeCompare(String(b.eq.sector || ''));
+                    return sc !== 0 ? sc : String(a.eq.code || '').localeCompare(String(b.eq.code || ''));
+                });
+
+            const hydroSummary = [];
+            const hydroSummaryMap = {};
+            const hydroDaily = [];
+
+            hydroEquips.forEach(item => {
+                const eq = item.eq;
+                const reads = item.readings.slice().sort(compareReadings);
+                const totalVol = item.totalReal;
+                const readDaysSet = new Set(reads.map(r => getLocalDateKey(r.dateTime) || 'sem-data'));
+                const daysWithReadings = readDaysSet.size || 1;
+                const avgVolPerPeriodDay = totalVol / periodDays;
+                const avgVolPerReadingDay = totalVol / daysWithReadings;
+                const linkedIds = getLinkedHorimetroIds(eq);
+                const linkedCodes = linkedIds.map(hid => eqMap[hid]?.code).filter(Boolean);
+
+                let totalElapsedHrs = 0, volWithElapsed = 0, intervalCount = 0, anyClockMarked = false;
+                reads.forEach(r => {
+                    if (r.clockMarked) anyClockMarked = true;
+                    const rf = readingFlowMap[r.id];
+                    if (rf && rf.hours > 0) {
+                        totalElapsedHrs += rf.hours;
+                        volWithElapsed += (r.diff || 0);
+                        intervalCount++;
+                    }
+                });
+
+                const hrsSel = linkedIds.reduce((acc, hid) => acc + (hrsSelectedByEq[hid] || 0), 0);
+                const hrInFilterScope = linkedIds.some(hid => {
+                    const he = eqMap[hid];
+                    if (!he) return false;
+                    if (cfg.sector !== 'Todos' && he.sector !== cfg.sector) return false;
+                    if (cfg.type !== 'Todos' && he.type !== cfg.type) return false;
+                    if (selectedIds && !selectedIds.has(hid)) return false;
+                    return true;
+                });
+                const hrsRange = linkedIds.reduce((acc, hid) => acc + (hrsRangeByEq[hid] || 0), 0);
+                const useFallback = (linkedIds.length > 0 && !hrInFilterScope && hrsSel === 0 && hrsRange > 0);
+                if (useFallback) hasAnyHrsFallback = true;
+                const linkedHrs = useFallback ? hrsRange : hrsSel;
+
+                let refHours = null, flowHour = null, flowBasis = '—', flowBasisShort = '—', basisType = 'est', note = '';
+                if (linkedIds.length > 0 && linkedHrs > 0) {
+                    refHours = linkedHrs;
+                    flowHour = totalVol >= 0 ? (totalVol / linkedHrs) : null;
+                    flowBasis = `Horím.: ${linkedCodes.join(', ')}${useFallback ? '*' : ''}`;
+                    flowBasisShort = `Horím.${useFallback ? '*' : ''}`;
+                    basisType = 'hr';
+                } else if (totalElapsedHrs > 0) {
+                    refHours = totalElapsedHrs;
+                    flowHour = volWithElapsed >= 0 ? (volWithElapsed / totalElapsedHrs) : null;
+                    flowBasis = anyClockMarked ? 'Relógio (intervalo)' : (linkedIds.length > 0 ? 'Intervalo (s/ horím.)' : 'Intervalo (datas)');
+                    flowBasisShort = anyClockMarked ? 'Relógio' : 'Intervalo';
+                    basisType = anyClockMarked ? 'clk' : 'src';
+                    if (intervalCount < reads.length) note = `${intervalCount}/${reads.length} leit. c/ int.`;
+                } else {
+                    refHours = periodDays * 24;
+                    flowHour = avgVolPerPeriodDay >= 0 ? (avgVolPerPeriodDay / 24) : null;
+                    flowBasis = 'Base 24h (est.)';
+                    flowBasisShort = 'Base 24h';
+                    basisType = 'est';
+                    note = 'sem leit. ant.';
+                }
+
+                const hObj = {
+                    eq,
+                    isSecondary: eq.includeInTotals === false,
+                    mult: getMultiplier(eq),
+                    readingCount: reads.length,
+                    daysWithReadings,
+                    totalVol,
+                    avgVolPerPeriodDay,
+                    avgVolPerReadingDay,
+                    refHours,
+                    flowHour,
+                    flowBasis,
+                    flowBasisShort,
+                    basisType,
+                    note,
+                    linkedHrs: linkedIds.length > 0 ? linkedHrs : 0,
+                    hrsFromFallback: useFallback
+                };
+                hydroSummary.push(hObj);
+                hydroSummaryMap[eq.id] = hObj;
+            });
+
+            filteredDateKeys.forEach(dk => {
+                hydroEquips.forEach(item => {
+                    const eq = item.eq;
+                    const dayReads = item.readings.filter(r => (getLocalDateKey(r.dateTime) || 'sem-data') === dk);
+                    if (!dayReads.length) return;
+                    const volDay = dayReads.reduce((acc, r) => acc + (r.diff || 0), 0);
+                    const linkedIds = getLinkedHorimetroIds(eq);
+                    const hObj = hydroSummaryMap[eq.id];
+                    const hrMapSrc = (hObj && hObj.hrsFromFallback) ? (hrsRangeByDateEq[dk] || {}) : (hrsSelectedByDateEq[dk] || {});
+                    const linkedHrsDay = linkedIds.reduce((acc, hid) => acc + (hrMapSrc[hid] || 0), 0);
+                    const activeHrCodes = linkedIds.filter(hid => (hrMapSrc[hid] || 0) !== 0).map(hid => eqMap[hid]?.code).filter(Boolean);
+
+                    let elapsedHrsDay = 0, volWithElapsedDay = 0, anyClock = false;
+                    dayReads.forEach(r => {
+                        if (r.clockMarked) anyClock = true;
+                        const rf = readingFlowMap[r.id];
+                        if (rf && rf.hours > 0) {
+                            elapsedHrsDay += rf.hours;
+                            volWithElapsedDay += (r.diff || 0);
+                        }
+                    });
+
+                    let refHours = null, refLabel = '—', flowHour = null, basis = '—', basisType = 'est', equiv24h = null;
+                    if (linkedIds.length > 0 && linkedHrsDay > 0) {
+                        refHours = linkedHrsDay;
+                        refLabel = `${formatNum(linkedHrsDay, 2)} h`;
+                        flowHour = volDay >= 0 ? (volDay / linkedHrsDay) : null;
+                        basis = `Horím. ${activeHrCodes.join(', ')}${hObj?.hrsFromFallback ? '*' : ''}`;
+                        basisType = 'hr';
+                    } else if (elapsedHrsDay > 0) {
+                        refHours = elapsedHrsDay;
+                        refLabel = formatHoursHM(elapsedHrsDay);
+                        flowHour = volWithElapsedDay >= 0 ? (volWithElapsedDay / elapsedHrsDay) : null;
+                        basis = anyClock ? 'Relógio' : 'Intervalo';
+                        basisType = anyClock ? 'clk' : 'src';
+                        if (Math.abs(elapsedHrsDay - 24) >= 0.5 && volWithElapsedDay >= 0) {
+                            equiv24h = (volWithElapsedDay / elapsedHrsDay) * 24;
+                        }
+                    } else {
+                        refHours = 24;
+                        refLabel = '24h (est.)';
+                        flowHour = volDay >= 0 ? (volDay / 24) : null;
+                        basis = 'Base 24h';
+                        basisType = 'est';
+                    }
+
+                    hydroDaily.push({
+                        dateKey: dk,
+                        eq,
+                        isSecondary: eq.includeInTotals === false,
+                        readingCount: dayReads.length,
+                        volDay,
+                        refHours,
+                        refLabel,
+                        flowHour,
+                        basis,
+                        basisType,
+                        equiv24h
+                    });
+                });
+            });
+
+            let flowVol = 0, flowHrs = 0;
+            if (linkedSets.length > 0) linkedSets.forEach(s => { if (isEquipmentIncludedInTotals(s.eq) && s.vol > 0 && s.hrs > 0) { flowVol += s.vol; flowHrs += s.hrs; } });
+            else Object.values(secMap).forEach(s => { if (s.volPrimary > 0 && s.hours > 0) { flowVol += s.volPrimary; flowHrs += s.hours; } });
+
+            const sectorSummary = Object.values(secMap).map(s => ({ ...s, flow: (s.volPrimary > 0 && s.hours > 0) ? s.volPrimary / s.hours : null }));
+            const equipSummary = Object.values(eqAgg).sort((a, b) => {
+                const sc = String(a.eq.sector || '').localeCompare(String(b.eq.sector || ''));
+                if (sc !== 0) return sc;
+                if (a.eq.type !== b.eq.type) return a.eq.type === 'hidrometro' ? -1 : 1;
+                return String(a.eq.code || '').localeCompare(String(b.eq.code || ''));
+            }).map(item => {
+                const chron = item.readings.slice().sort(compareReadings);
+                const hInfo = item.eq.type === 'hidrometro' ? hydroSummaryMap[item.eq.id] : null;
+                return {
+                    eq: item.eq,
+                    count: chron.length,
+                    firstPrev: chron[0].previousValue,
+                    lastCurr: chron[chron.length - 1].currentValue,
+                    totalReal: item.totalReal,
+                    avgPerDay: item.totalReal / periodDays,
+                    flowHour: hInfo ? hInfo.flowHour : null,
+                    flowBasisShort: hInfo ? hInfo.flowBasisShort : '',
+                    unit: getUnit(item.eq.type)
+                };
+            });
+
             const avgVolPerDay = totalVolPrimary / periodDays;
             const periodLabel = (cfg.dateFrom && cfg.dateTo) ? (cfg.dateFrom === cfg.dateTo ? formatDateKeyBR(cfg.dateFrom) : `${formatDateKeyBR(cfg.dateFrom)} a ${formatDateKeyBR(cfg.dateTo)}`) : 'Todo o período';
-            return { invalidRange, noEquipSelected: Boolean(selectedIds && selectedIds.size === 0), readings: filtered, eqMap, totalVolPrimary, totalVolSecondary, totalHours, periodDays, avgVolPerDay, avgFlow: (flowVol > 0 && flowHrs > 0) ? flowVol / flowHrs : null, hasSecondary, rolloverCount, negativeCount, overLimitCount, sectorSummary, equipSummary, linkedSets, uniqueOps: Array.from(opsSet), periodLabel, generatedAt: formatDateTimeBR(getLocalDateTimeInput(new Date())) };
+            return {
+                invalidRange,
+                noEquipSelected: Boolean(selectedIds && selectedIds.size === 0),
+                readings: filtered,
+                eqMap,
+                totalVolPrimary,
+                totalVolSecondary,
+                totalHours,
+                periodDays,
+                avgVolPerDay,
+                avgFlow: (flowVol > 0 && flowHrs > 0) ? flowVol / flowHrs : null,
+                hasSecondary,
+                hasAnyHrsFallback,
+                rolloverCount,
+                negativeCount,
+                overLimitCount,
+                sectorSummary,
+                equipSummary,
+                linkedSets,
+                linkedSetsDaily,
+                hydroSummary,
+                hydroDaily,
+                readingFlowMap,
+                uniqueOps: Array.from(opsSet),
+                periodLabel,
+                generatedAt: formatDateTimeBR(getLocalDateTimeInput(new Date()))
+            };
         }
         function updateReportPreview() {
             updateOrientationToggleUI();
-            const cfg = getReportConfigFromModal(); saveReportPrefs(cfg);
+            const cfg = getReportConfigFromModal();
+            saveReportPrefs(cfg);
             const data = computeReportData(cfg);
             document.getElementById('rep-date-error').classList.toggle('hidden', !data.invalidRange);
             const disabled = data.invalidRange || data.noEquipSelected || data.readings.length === 0;
@@ -3053,36 +3433,194 @@
                 previewEl.innerHTML = 'Sem leituras para o período e equipamentos selecionados.';
             } else {
                 const eqCount = Array.isArray(cfg.equipmentIds) ? cfg.equipmentIds.length : 0;
-                previewEl.innerHTML = `<strong>${data.readings.length} leitura(s)</strong> • <strong>${eqCount} equipamento(s)</strong> • Período: ${escapeHtml(data.periodLabel)} • Vol. princ.: <strong>${formatNum(data.totalVolPrimary, 2)} m³</strong> • Horas: <strong>${formatNum(data.totalHours, 2)} h</strong>`;
+                const secPart = data.hasSecondary ? ` <span class="text-slate-500">(+ ${formatNum(data.totalVolSecondary, 1)} m³ sec.)</span>` : '';
+                previewEl.innerHTML = `<div><strong>${data.readings.length} leitura(s)</strong> • <strong>${eqCount} equipamento(s)</strong> • <strong>${data.linkedSets.length} conjunto(s)</strong> • <strong>${data.hydroSummary.length} hidrômetro(s)</strong></div>` +
+                    `<div class="text-slate-600">Período: <strong>${escapeHtml(data.periodLabel)}</strong> (${data.periodDays} dia(s)) • Vol. princ.: <strong>${formatNum(data.totalVolPrimary, 2)} m³</strong>${secPart} • Média: <strong>${formatNum(data.avgVolPerDay, 2)} m³/dia</strong> • Horas: <strong>${formatNum(data.totalHours, 2)} h</strong>${data.avgFlow ? ` • Vazão: <strong>${formatNum(data.avgFlow, 1)} m³/h</strong>` : ''}</div>`;
             }
         }
+        function renderReportChartImages(data) {
+            if (typeof Chart === 'undefined') return null;
+            const volLabels = [], volData = [], volColors = [], hrLabels = [], hrData = [], hrColors = [];
+            data.equipSummary.forEach(item => {
+                const eq = item.eq;
+                if (eq.type === 'hidrometro') {
+                    const mult = getMultiplier(eq);
+                    const val = Number(item.totalReal.toFixed(1));
+                    volLabels.push((mult > 1 ? `${eq.code} (×${mult})` : eq.code) + (eq.includeInTotals === false ? ' [sec]' : ''));
+                    volData.push(val);
+                    volColors.push(val < 0 ? '#dc2626' : (eq.includeInTotals === false ? '#7dd3fc' : '#0284c7'));
+                } else {
+                    const val = Number(item.totalReal.toFixed(1));
+                    hrLabels.push(eq.code);
+                    hrData.push(val);
+                    hrColors.push(val < 0 ? '#dc2626' : '#d97706');
+                }
+            });
+            const makeBarImg = (labels, values, colors, unitLabel) => {
+                if (!labels.length) return null;
+                const canvas = document.createElement('canvas');
+                canvas.width = 640;
+                canvas.height = 270;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                const chart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels,
+                        datasets: [{ label: unitLabel, data: values, backgroundColor: colors, borderRadius: 6, maxBarThickness: 50 }]
+                    },
+                    options: {
+                        animation: false,
+                        responsive: false,
+                        devicePixelRatio: 2,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { ticks: { font: { size: 11, weight: 'bold' } } },
+                            y: values.some(v => v < 0) ? { ticks: { font: { size: 10 } } } : { beginAtZero: true, ticks: { font: { size: 10 } } }
+                        }
+                    },
+                    plugins: [{
+                        id: 'bgWhite',
+                        beforeDraw: c => {
+                            const cx = c.ctx;
+                            cx.save();
+                            cx.globalCompositeOperation = 'destination-over';
+                            cx.fillStyle = '#ffffff';
+                            cx.fillRect(0, 0, c.width, c.height);
+                            cx.restore();
+                        }
+                    }]
+                });
+                const url = canvas.toDataURL('image/png');
+                chart.destroy();
+                return url;
+            };
+            try {
+                return {
+                    volUrl: makeBarImg(volLabels, volData, volColors, 'Volume (m³)'),
+                    hrUrl: makeBarImg(hrLabels, hrData, hrColors, 'Horas (h)')
+                };
+            } catch (err) {
+                return null;
+            }
+        }
+        function buildFilterStripText(cfg, data) {
+            const eqNames = Array.isArray(cfg.equipmentIds)
+                ? cfg.equipmentIds.map(id => data.eqMap[id]?.code).filter(Boolean)
+                : state.equipments.map(e => e.code);
+            const eqSummaryStr = eqNames.length > 10 ? `${eqNames.length} equipamentos selecionados` : (eqNames.join(', ') || 'Todos');
+            const typeLbl = cfg.type === 'hidrometro' ? 'Hidrômetros' : cfg.type === 'horimetro' ? 'Horímetros' : 'Todos';
+            const sortLbl = cfg.sort === 'desc' ? 'Mais recentes primeiro' : 'Mais antigas primeiro';
+            return `<strong>Filtros:</strong> Setor: ${escapeHtml(cfg.sector)} • Tipo: ${escapeHtml(typeLbl)} • Ordem: ${escapeHtml(sortLbl)} • Período: ${escapeHtml(data.periodLabel)} (${data.periodDays} dia(s))<br><strong>Equipamentos:</strong> ${escapeHtml(eqSummaryStr)}`;
+        }
         function buildPrintReportHTML(cfg, data) {
-            let html = `<div class="pr-header pr-block"><div><h1>HidroControl — Relatório de Leituras</h1><p>${escapeHtml(cfg.location || 'Captação • Piscinões • Sede')}</p></div><div class="pr-meta-right"><div><strong>Período:</strong> ${escapeHtml(data.periodLabel)}</div><div>Emitido em ${escapeHtml(data.generatedAt)}</div></div></div>`;
+            const includeLinked = cfg.optLinked !== false;
+            const includeHydroFlow = cfg.optHydroFlow !== false;
+            const includeDailyDetail = cfg.optDailyDetail !== false;
+            const showFallbackNote = Boolean(data.hasAnyHrsFallback && (includeLinked || includeHydroFlow || includeDailyDetail));
+            const chartImgs = cfg.optCharts ? renderReportChartImages(data) : null;
+
+            let html = `<div class="pr-header pr-block"><div><h1>HidroControl — Relatório de Leituras e Vazões</h1><p>${escapeHtml(cfg.location || 'Captação • Piscinões • Sede')}</p></div><div class="pr-meta-right"><div><strong>Período:</strong> ${escapeHtml(data.periodLabel)} (${data.periodDays} dia(s))</div><div>Emitido em ${escapeHtml(data.generatedAt)}</div></div></div>`;
+            html += `<div class="pr-filter-strip pr-block">${buildFilterStripText(cfg, data)}</div>`;
+
             if (cfg.optKpis) {
-                html += `<div class="pr-kpi-grid pr-block"><div class="pr-kpi-card"><div class="pr-kpi-label">Volume Principal</div><div class="pr-kpi-value">${formatNum(data.totalVolPrimary, 2)} m³</div></div><div class="pr-kpi-card"><div class="pr-kpi-label">Média Diária</div><div class="pr-kpi-value">${formatNum(data.avgVolPerDay, 2)} m³/dia</div><div class="pr-kpi-sub">${data.periodDays} dia(s)</div></div><div class="pr-kpi-card amber"><div class="pr-kpi-label">Horas Totais</div><div class="pr-kpi-value">${formatNum(data.totalHours, 2)} h</div></div><div class="pr-kpi-card navy"><div class="pr-kpi-label">Vazão Média</div><div class="pr-kpi-value">${data.avgFlow ? formatNum(data.avgFlow, 1) + ' m³/h' : '—'}</div></div><div class="pr-kpi-card green"><div class="pr-kpi-label">Leituras</div><div class="pr-kpi-value">${data.readings.length}</div></div></div>`;
+                const secSub = data.hasSecondary ? `<div class="pr-kpi-sub">Sec.: ${formatNum(data.totalVolSecondary, 2)} m³</div>` : '<div class="pr-kpi-sub">Medidores principais</div>';
+                html += `<div class="pr-kpi-grid pr-block">
+                    <div class="pr-kpi-card"><div class="pr-kpi-label">Volume Principal</div><div class="pr-kpi-value">${formatNum(data.totalVolPrimary, 2)} m³</div>${secSub}</div>
+                    <div class="pr-kpi-card"><div class="pr-kpi-label">Média Diária</div><div class="pr-kpi-value">${formatNum(data.avgVolPerDay, 2)} m³/dia</div><div class="pr-kpi-sub">${data.periodDays} dia(s)</div></div>
+                    <div class="pr-kpi-card amber"><div class="pr-kpi-label">Horas Totais</div><div class="pr-kpi-value">${formatNum(data.totalHours, 2)} h</div><div class="pr-kpi-sub">${formatNum(data.totalHours / data.periodDays, 2)} h/dia</div></div>
+                    <div class="pr-kpi-card navy"><div class="pr-kpi-label">Vazão Média</div><div class="pr-kpi-value">${data.avgFlow ? formatNum(data.avgFlow, 2) + ' m³/h' : '—'}</div><div class="pr-kpi-sub">Conjuntos principais</div></div>
+                    <div class="pr-kpi-card green"><div class="pr-kpi-label">Leituras</div><div class="pr-kpi-value">${data.readings.length}</div><div class="pr-kpi-sub">${data.hydroSummary.length} hidrôm. • ${data.linkedSets.length} conj.</div></div>
+                </div>`;
             }
-            if (data.linkedSets.length) {
-                html += `<div class="pr-block"><div class="pr-section-title">Vazão por Conjunto Vinculado</div><table class="pr-table"><thead><tr><th>Setor</th><th>Hidrômetro</th><th>Horímetro(s)</th><th class="pr-num">Volume (m³)</th><th class="pr-num">Média (m³/dia)</th><th class="pr-num">Horas (h)</th><th class="pr-num">Vazão (m³/h)</th></tr></thead><tbody>${data.linkedSets.map(s => `<tr><td>${escapeHtml(s.eq.sector)}</td><td><strong>${escapeHtml(s.eq.name)}</strong> (${escapeHtml(s.eq.code)})</td><td>${escapeHtml(s.codes.join(', '))}</td><td class="pr-num">${formatNum(s.vol, 2)}</td><td class="pr-num">${formatNum(s.vol / data.periodDays, 2)}</td><td class="pr-num">${formatNum(s.hrs, 2)}</td><td class="pr-num"><strong>${s.flow ? formatNum(s.flow, 1) : '—'}</strong></td></tr>`).join('')}</tbody></table></div>`;
+
+            if (cfg.optSectors && data.sectorSummary.length) {
+                const wrapCls = data.sectorSummary.length <= 10 ? 'pr-block' : '';
+                html += `<div class="${wrapCls}"><div class="pr-section-title">Resumo por Setor</div><table class="pr-table pr-table-compact"><thead><tr><th>Setor</th><th class="pr-num">Leituras</th><th class="pr-num">Vol. Principal (m³)</th>${data.hasSecondary ? '<th class="pr-num">Vol. Sec. (m³)</th>' : ''}<th class="pr-num">Média (m³/dia)</th><th class="pr-num">Horas (h)</th><th class="pr-num">Vazão Média (m³/h)</th></tr></thead><tbody>${data.sectorSummary.map(s => `<tr><td><strong>${escapeHtml(s.sector)}</strong></td><td class="pr-num">${s.count}</td><td class="pr-num">${formatNum(s.volPrimary, 2)}</td>${data.hasSecondary ? `<td class="pr-num">${s.volSecondary ? formatNum(s.volSecondary, 2) : '—'}</td>` : ''}<td class="pr-num">${formatNum(s.volPrimary / data.periodDays, 2)}</td><td class="pr-num">${s.hours ? formatNum(s.hours, 2) : '—'}</td><td class="pr-num"><strong>${s.flow ? formatNum(s.flow, 2) : '—'}</strong></td></tr>`).join('')}</tbody></table></div>`;
             }
-            if (cfg.optByEquip && data.equipSummary.length) {
-                html += `<div class="pr-block"><div class="pr-section-title">Totais e Média Diária por Equipamento (${data.periodDays} dia(s))</div><table class="pr-table"><thead><tr><th>Setor</th><th>Equipamento</th><th class="pr-num">Leituras</th><th class="pr-num">Inicial</th><th class="pr-num">Final</th><th class="pr-num">Total no Período</th><th class="pr-num">Média / dia</th></tr></thead><tbody>${data.equipSummary.map(item => {
-                    const isWater = item.eq.type === 'hidrometro';
-                    const avgDay = item.totalReal / data.periodDays;
-                    const unitDay = isWater ? 'm³/dia' : 'h/dia';
-                    return `<tr><td>${escapeHtml(item.eq.sector)}</td><td><strong>${escapeHtml(item.eq.name)}</strong> (${escapeHtml(item.eq.code)})</td><td class="pr-num">${item.count}</td><td class="pr-num">${formatNum(item.firstPrev, 2)}</td><td class="pr-num">${formatNum(item.lastCurr, 2)}</td><td class="pr-num"><strong>${formatNum(item.totalReal, 2)} ${item.unit}</strong></td><td class="pr-num"><span class="${isWater ? 'pr-diff-water' : 'pr-diff-hour'}">${formatNum(avgDay, 2)} ${unitDay}</span></td></tr>`;
+
+            if (includeLinked && data.linkedSets.length) {
+                const wrapCls = data.linkedSets.length <= 10 ? 'pr-block' : '';
+                html += `<div class="${wrapCls}"><div class="pr-section-title">Vazão por Conjunto Vinculado — Resumo no Período (${data.periodDays} dia(s))</div><table class="pr-table pr-table-compact"><thead><tr><th>Setor</th><th>Hidrômetro</th><th>Horímetro(s)</th><th class="pr-num">Volume (m³)</th><th class="pr-num">Média (m³/dia)</th><th class="pr-num">Horas (h)</th><th class="pr-num">Média (h/dia)</th><th class="pr-num">Vazão (m³/h)</th></tr></thead><tbody>${data.linkedSets.map(s => `<tr><td>${escapeHtml(s.eq.sector)}</td><td><strong>${escapeHtml(s.eq.name)}</strong> (${escapeHtml(s.eq.code)})${s.eq.includeInTotals === false ? '<span class="pr-badge-sec">Sec.</span>' : ''}</td><td>${escapeHtml(s.codes.join(', '))}${s.hrsFromFallback ? ' <span class="pr-badge-sec">período*</span>' : ''}</td><td class="pr-num"><span class="pr-diff-water">${formatNum(s.vol, 2)}</span></td><td class="pr-num">${formatNum(s.avgVolPerDay, 2)}</td><td class="pr-num"><span class="pr-diff-hour">${formatNum(s.hrs, 2)}</span></td><td class="pr-num">${formatNum(s.avgHrsPerDay, 2)}</td><td class="pr-num"><strong>${s.flow !== null ? formatNum(s.flow, 2) : '—'}</strong></td></tr>`).join('')}</tbody></table></div>`;
+            }
+
+            if (includeHydroFlow && data.hydroSummary.length) {
+                const wrapCls = data.hydroSummary.length <= 12 ? 'pr-block' : '';
+                html += `<div class="${wrapCls}"><div class="pr-section-title">Vazão por Hidrômetro — Por Dia (m³/dia) e Por Hora (m³/h)</div><table class="pr-table pr-table-compact"><thead><tr><th>Setor</th><th>Hidrômetro</th><th class="pr-num">Leit.</th><th class="pr-num">Volume (m³)</th><th class="pr-num">Vazão/Dia (m³/dia)</th><th class="pr-num">Tempo Ref. (h)</th><th class="pr-num">Vazão/Hora (m³/h)</th><th>Base do Cálculo (h)</th></tr></thead><tbody>${data.hydroSummary.map(h => {
+                    const daySub = (h.daysWithReadings !== data.periodDays) ? `<span class="pr-subnote">${formatNum(h.avgVolPerReadingDay, 2)} /dia lido (${h.daysWithReadings}d)</span>` : '';
+                    const refStr = h.refHours ? `${formatNum(h.refHours, 2)} h` : '—';
+                    const refSub = h.note ? `<span class="pr-subnote">${escapeHtml(h.note)}</span>` : '';
+                    return `<tr><td>${escapeHtml(h.eq.sector)}</td><td><strong>${escapeHtml(h.eq.name)}</strong><span class="pr-subnote">${escapeHtml(h.eq.code)}${h.mult > 1 ? ` • ×${h.mult}` : ''}${h.isSecondary ? ' • Secundário' : ''}</span></td><td class="pr-num">${h.readingCount}</td><td class="pr-num">${formatNum(h.totalVol, 2)}</td><td class="pr-num"><span class="pr-diff-water">${formatNum(h.avgVolPerPeriodDay, 2)}</span>${daySub}</td><td class="pr-num">${refStr}${refSub}</td><td class="pr-num"><strong>${h.flowHour !== null ? formatNum(h.flowHour, 2) : '—'}</strong></td><td><span class="pr-badge-src ${h.basisType}">${escapeHtml(h.flowBasis)}</span></td></tr>`;
                 }).join('')}</tbody></table></div>`;
             }
+
+            if (includeDailyDetail && data.linkedSetsDaily.length) {
+                html += `<div class="pr-section-title">Vazão por Conjunto — Dia a Dia</div>`;
+                html += `<table class="pr-table pr-table-compact"><thead><tr><th style="width:12%;">Data</th><th style="width:13%;">Setor</th><th style="width:27%;">Conjunto (Hidrômetro)</th><th style="width:18%;">Horímetro(s)</th><th class="pr-num" style="width:10%;">Vol./dia (m³)</th><th class="pr-num" style="width:10%;">Horas (h)</th><th class="pr-num" style="width:10%;">Vazão (m³/h)</th></tr></thead><tbody>`;
+                let lastDate = null;
+                data.linkedSetsDaily.forEach(row => {
+                    const dLabel = row.dateKey === 'sem-data' ? 'Sem data' : formatDateKeyBR(row.dateKey);
+                    if (row.dateKey !== lastDate) {
+                        html += `<tr class="pr-row-date"><td colspan="7">${escapeHtml(dLabel)}</td></tr>`;
+                        lastDate = row.dateKey;
+                    }
+                    html += `<tr><td>${escapeHtml(dLabel)}</td><td>${escapeHtml(row.eq.sector)}</td><td><strong>${escapeHtml(row.eq.name)}</strong> (${escapeHtml(row.eq.code)})</td><td>${escapeHtml(row.codes.join(', '))}${row.hrsFromFallback ? ' <span class="pr-badge-sec">*</span>' : ''}</td><td class="pr-num"><span class="pr-diff-water">${row.hasHydroRead ? formatNum(row.vol, 2) : '—'}</span></td><td class="pr-num"><span class="pr-diff-hour">${row.hrs ? formatNum(row.hrs, 2) : '—'}</span></td><td class="pr-num"><strong>${row.flow !== null ? formatNum(row.flow, 2) : '—'}</strong></td></tr>`;
+                });
+                html += `</tbody></table>`;
+            }
+
+            if (includeDailyDetail && data.hydroDaily.length) {
+                html += `<div class="pr-section-title">Vazão por Hidrômetro — Dia a Dia (m³/dia e m³/h)</div>`;
+                html += `<table class="pr-table pr-table-compact"><thead><tr><th style="width:11%;">Data</th><th style="width:12%;">Setor</th><th style="width:26%;">Hidrômetro</th><th class="pr-num" style="width:11%;">Vol./dia (m³)</th><th class="pr-num" style="width:11%;">Tempo Ref.</th><th class="pr-num" style="width:11%;">Vazão (m³/h)</th><th style="width:18%;">Base</th></tr></thead><tbody>`;
+                let lastDate = null;
+                data.hydroDaily.forEach(row => {
+                    const dLabel = row.dateKey === 'sem-data' ? 'Sem data' : formatDateKeyBR(row.dateKey);
+                    if (row.dateKey !== lastDate) {
+                        html += `<tr class="pr-row-date"><td colspan="7">${escapeHtml(dLabel)}</td></tr>`;
+                        lastDate = row.dateKey;
+                    }
+                    const eqSub = `${row.eq.code}${row.isSecondary ? ' • Sec.' : ''}${row.readingCount > 1 ? ` • ${row.readingCount} leit.` : ''}`;
+                    const equivSub = row.equiv24h !== null ? `<span class="pr-subnote">~${formatNum(row.equiv24h, 1)} m³/24h</span>` : '';
+                    html += `<tr><td>${escapeHtml(dLabel)}</td><td>${escapeHtml(row.eq.sector)}</td><td><strong>${escapeHtml(row.eq.name)}</strong><span class="pr-subnote">${escapeHtml(eqSub)}</span></td><td class="pr-num"><span class="pr-diff-water">${formatNum(row.volDay, 2)}</span>${equivSub}</td><td class="pr-num">${escapeHtml(row.refLabel)}</td><td class="pr-num"><strong>${row.flowHour !== null ? formatNum(row.flowHour, 2) : '—'}</strong></td><td><span class="pr-badge-src ${row.basisType}">${escapeHtml(row.basis)}</span></td></tr>`;
+                });
+                html += `</tbody></table>`;
+            }
+
+            if (cfg.optByEquip && data.equipSummary.length) {
+                const wrapCls = data.equipSummary.length <= 12 ? 'pr-block' : '';
+                html += `<div class="${wrapCls}"><div class="pr-section-title">Totais e Médias por Equipamento (${data.periodDays} dia(s))</div><table class="pr-table pr-table-compact"><thead><tr><th>Setor</th><th>Equipamento</th><th class="pr-num">Leit.</th><th class="pr-num">Inicial</th><th class="pr-num">Final</th><th class="pr-num">Total no Período</th><th class="pr-num">Média / dia</th><th class="pr-num">Vazão / hora</th></tr></thead><tbody>${data.equipSummary.map(item => {
+                    const isWater = item.eq.type === 'hidrometro';
+                    const unitDay = isWater ? 'm³/dia' : 'h/dia';
+                    const flowCell = isWater && item.flowHour !== null
+                        ? `<strong>${formatNum(item.flowHour, 2)} m³/h</strong><span class="pr-subnote">${escapeHtml(item.flowBasisShort)}</span>`
+                        : '—';
+                    return `<tr><td>${escapeHtml(item.eq.sector)}</td><td><strong>${escapeHtml(item.eq.name)}</strong> (${escapeHtml(item.eq.code)})${isWater && item.eq.includeInTotals === false ? '<span class="pr-badge-sec">Sec.</span>' : ''}</td><td class="pr-num">${item.count}</td><td class="pr-num">${formatNum(item.firstPrev, 2)}</td><td class="pr-num">${formatNum(item.lastCurr, 2)}</td><td class="pr-num"><strong>${formatNum(item.totalReal, 2)} ${item.unit}</strong></td><td class="pr-num"><span class="${isWater ? 'pr-diff-water' : 'pr-diff-hour'}">${formatNum(item.avgPerDay, 2)} ${unitDay}</span></td><td class="pr-num">${flowCell}</td></tr>`;
+                }).join('')}</tbody></table></div>`;
+            }
+
+            if (cfg.optCharts) {
+                if (chartImgs && (chartImgs.volUrl || chartImgs.hrUrl)) {
+                    html += `<div class="pr-block"><div class="pr-section-title">Gráficos — Volume e Horas no Período</div><div class="pr-charts-grid">`;
+                    if (chartImgs.volUrl) html += `<div class="pr-chart-box"><h4>Volume por Hidrômetro (m³)</h4><img src="${chartImgs.volUrl}" alt="Gráfico Volume"></div>`;
+                    if (chartImgs.hrUrl) html += `<div class="pr-chart-box"><h4>Horas por Horímetro (h)</h4><img src="${chartImgs.hrUrl}" alt="Gráfico Horas"></div>`;
+                    html += `</div></div>`;
+                } else if (typeof Chart === 'undefined') {
+                    html += `<div class="pr-footer-note"><em>Gráficos não incluídos no modo offline (biblioteca Chart.js indisponível sem internet).</em></div>`;
+                }
+            }
+
             if (cfg.optTable) {
                 const groupedByDate = groupReadingsByLinkedSet(data.readings, data.eqMap, cfg.sort);
-                html += `<div class="pr-section-title">Tabela de Leituras — Hidrômetros e Horímetros Vinculados (${data.readings.length})</div>`;
-                html += `<table class="pr-table"><thead><tr><th style="width:12%;">Data / Hora</th><th style="width:10%;">Setor</th><th style="width:24%;">Equipamento</th><th class="pr-num" style="width:10%;">Anterior</th><th class="pr-num" style="width:10%;">Atual</th><th class="pr-num" style="width:13%;">Cálculo / Dif.</th><th style="width:11%;">Operador</th><th style="width:10%;">Obs.</th></tr></thead><tbody>`;
+                html += `<div class="pr-section-title">Todas as Leituras — Detalhamento Completo (${data.readings.length} registro(s))</div>`;
+                html += `<table class="pr-table pr-table-compact"><thead><tr><th style="width:11%;">Data / Hora</th><th style="width:9%;">Setor</th><th style="width:23%;">Equipamento</th><th class="pr-num" style="width:9%;">Anterior</th><th class="pr-num" style="width:9%;">Atual</th><th class="pr-num" style="width:15%;">Cálculo / Dif. / Vazão</th><th style="width:11%;">Operador</th><th style="width:13%;">Obs.</th></tr></thead><tbody>`;
 
                 groupedByDate.forEach(dateBlock => {
                     dateBlock.groups.forEach(g => {
                         const dLabel = g.dateKey === 'sem-data' ? 'Sem data' : formatDateKeyBR(g.dateKey);
                         if (g.isLinkedGroup) {
-                            const flowText = g.flow ? `${formatNum(g.flow, 1)} m³/h` : '—';
-                            html += `<tr style="background:#e0f2fe;"><td colspan="8" style="font-weight:800;color:#0c4a6e;font-size:7.6pt;">${escapeHtml(dLabel)} — Conjunto: ${escapeHtml(g.hydroEq.name)} (${escapeHtml(g.hydroEq.code)} ↔ ${escapeHtml(g.linkedCodes.join(', '))}) &nbsp;|&nbsp; Vol.: ${formatNum(g.totalVol, 2)} m³ &nbsp;|&nbsp; Horas: ${formatNum(g.totalHrs, 2)} h &nbsp;|&nbsp; Vazão: ${flowText}</td></tr>`;
+                            const flowText = g.flow ? `${formatNum(g.flow, 2)} m³/h` : '—';
+                            html += `<tr class="pr-row-group"><td colspan="8">${escapeHtml(dLabel)} — Conjunto: ${escapeHtml(g.hydroEq.name)} (${escapeHtml(g.hydroEq.code)} ↔ ${escapeHtml(g.linkedCodes.join(', '))}) &nbsp;|&nbsp; Vol.: ${formatNum(g.totalVol, 2)} m³ &nbsp;|&nbsp; Horas: ${formatNum(g.totalHrs, 2)} h &nbsp;|&nbsp; Vazão: ${flowText}</td></tr>`;
                         }
                         g.readings.forEach(r => {
                             const eq = data.eqMap[r.equipmentId];
@@ -3094,17 +3632,33 @@
                             const isClock = isReadingClockTracked(r, eq);
                             const horaStr = isClock ? `${formatTimeBR(r.dateTime, r.collectionTime)} (rel.)` : formatTimeBR(r.dateTime);
                             const diffCls = r.diff < 0 ? 'pr-diff-neg' : (isWater ? 'pr-diff-water' : 'pr-diff-hour');
-                            const calcNote = (isWater && rMult > 1) ? `<span class="pr-subnote">(${formatNum(rawDiffVal, 2)} ×${rMult})</span>` : (r.isRollover ? `<span class="pr-subnote">Virada/troca</span>` : '');
+                            const notesParts = [];
+                            if (isWater && rMult > 1) notesParts.push(`(${formatNum(rawDiffVal, 2)} ×${rMult})`);
+                            if (r.isRollover) notesParts.push('Virada/troca');
+                            if (isWater && !g.isLinkedGroup) {
+                                const rf = data.readingFlowMap[r.id];
+                                if (rf && rf.m3h !== null) notesParts.push(`${formatNum(rf.m3h, 2)} m³/h (${rf.label})`);
+                            }
+                            const calcNote = notesParts.length ? `<span class="pr-subnote">${escapeHtml(notesParts.join(' • '))}</span>` : '';
                             const obsStr = `${r.isRollover ? '[Virada] ' : ''}${r.obs || '—'}`;
                             const bgStyle = g.isLinkedGroup ? (isWater ? 'background:#f0f9ff;' : 'background:#fffbeb;') : '';
-                            html += `<tr style="${bgStyle}"><td>${escapeHtml(dLabel)}<span class="pr-subnote">${escapeHtml(horaStr)}</span></td><td>${escapeHtml(eq.sector)}</td><td><strong>${escapeHtml(eq.name)}</strong><span class="pr-subnote">${escapeHtml(eq.code)}${isWater && rMult > 1 ? ` • ×${rMult}` : ''}</span></td><td class="pr-num">${formatNum(r.previousValue, 2)}</td><td class="pr-num"><strong>${formatNum(r.currentValue, 2)}</strong></td><td class="pr-num"><span class="${diffCls}">${formatSignedDiff(r.diff, unit, 2)}</span>${calcNote}</td><td>${escapeHtml(r.operator || '—')}</td><td>${escapeHtml(obsStr)}</td></tr>`;
+                            html += `<tr style="${bgStyle}"><td>${escapeHtml(dLabel)}<span class="pr-subnote">${escapeHtml(horaStr)}</span></td><td>${escapeHtml(eq.sector)}</td><td><strong>${escapeHtml(eq.name)}</strong><span class="pr-subnote">${escapeHtml(eq.code)}${isWater && rMult > 1 ? ` • ×${rMult}` : ''}${isWater && eq.includeInTotals === false ? ' • Sec.' : ''}</span></td><td class="pr-num">${formatNum(r.previousValue, 2)}</td><td class="pr-num"><strong>${formatNum(r.currentValue, 2)}</strong></td><td class="pr-num"><span class="${diffCls}">${formatSignedDiff(r.diff, unit, 2)}</span>${calcNote}</td><td>${escapeHtml(r.operator || '—')}</td><td>${escapeHtml(obsStr)}</td></tr>`;
                         });
                     });
                 });
-
                 html += `</tbody></table>`;
             }
-            if (cfg.optSignatures) html += `<div class="pr-signatures pr-block"><div class="pr-sig-line">Operador / Responsável Técnico</div><div class="pr-sig-line">Conferência / Gestão</div></div>`;
+
+            if (showFallbackNote) {
+                html += `<div class="pr-footer-note">* Horímetro(s) vinculado(s) não estavam marcados no filtro de equipamentos; para o cálculo da vazão (m³/h), foram utilizadas as horas registradas pelo(s) horímetro(s) no mesmo período.</div>`;
+            }
+            if (includeHydroFlow || includeDailyDetail) {
+                html += `<div class="pr-footer-note"><strong>Legenda de vazão por hora (m³/h):</strong> <em>Horím.</em> = volume ÷ horas do(s) horímetro(s) vinculado(s) • <em>Relógio / Intervalo</em> = volume ÷ horas decorridas entre leituras consecutivas • <em>Base 24h (est.)</em> = quando não há horímetro vinculado nem leitura anterior registrada.</div>`;
+            }
+
+            if (cfg.optSignatures) {
+                html += `<div class="pr-signatures pr-block"><div class="pr-sig-line">Operador / Responsável Técnico</div><div class="pr-sig-line">Conferência / Gestão</div></div>`;
+            }
             return html;
         }
 
@@ -3113,72 +3667,432 @@
             document.getElementById('dynamic-page-style').textContent = `@media print { @page { size: A4 ${cfg.orientation}; margin: 10mm; } }`;
             document.getElementById('print-report-root').innerHTML = buildPrintReportHTML(cfg, data);
             reportPreparedManually = true;
-            setTimeout(() => window.print(), 80);
+            setTimeout(() => window.print(), 100);
         }
         function executeDirectPDF() {
             const cfg = getReportConfigFromModal(), data = computeReportData(cfg);
-            if (!window.jspdf || typeof window.jspdf.jsPDF !== 'function') { showToast('Use "Imprimir / Salvar PDF" no modo offline.', 'error'); return; }
+            if (!window.jspdf || typeof window.jspdf.jsPDF !== 'function') {
+                showToast('Use "Imprimir / Salvar PDF" no modo offline.', 'error');
+                return;
+            }
+            if (typeof window.jspdf.jsPDF.prototype?.autoTable !== 'function') {
+                // Garante tentativa amigável caso apenas jsPDF tenha carregado
+                showToast('Plugin de tabela PDF indisponível. Use "Imprimir / Salvar PDF".', 'error');
+                return;
+            }
+
+            const includeLinked = cfg.optLinked !== false;
+            const includeHydroFlow = cfg.optHydroFlow !== false;
+            const includeDailyDetail = cfg.optDailyDetail !== false;
+            const showFallbackNote = Boolean(data.hasAnyHrsFallback && (includeLinked || includeHydroFlow || includeDailyDetail));
+            const isPortrait = cfg.orientation === 'portrait';
+
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF({ orientation: cfg.orientation, unit: 'mm', format: 'a4' });
-            doc.setFontSize(14); doc.text(pdfSafeText('HidroControl — Relatório de Leituras'), 10, 14);
-            doc.setFontSize(9); doc.text(pdfSafeText(`Período: ${data.periodLabel} (${data.periodDays} dia(s)) | Vol. Principal: ${formatNum(data.totalVolPrimary, 2)} m3 | Média: ${formatNum(data.avgVolPerDay, 2)} m3/dia | Horas: ${formatNum(data.totalHours, 2)} h`), 10, 21);
-            if (doc.autoTable) {
-                let currentY = 26;
-                if (data.linkedSets.length > 0) {
-                    doc.setFontSize(10);
-                    doc.text(pdfSafeText('Vazão por Conjunto Vinculado'), 10, currentY);
-                    doc.autoTable({
-                        startY: currentY + 2,
-                        head: [['Setor', 'Hidrômetro', 'Horímetro(s)', 'Vol. (m3)', 'Média (m3/dia)', 'Horas (h)', 'Vazão (m3/h)']],
-                        body: data.linkedSets.map(s => [
-                            pdfSafeText(s.eq.sector),
-                            pdfSafeText(`${s.eq.name} (${s.eq.code})`),
-                            pdfSafeText(s.codes.join(', ')),
-                            formatNum(s.vol, 2),
-                            formatNum(s.vol / data.periodDays, 2),
-                            formatNum(s.hrs, 2),
-                            s.flow ? formatNum(s.flow, 1) : '—'
-                        ]),
-                        styles: { fontSize: 7.5 },
-                        headStyles: { fillColor: [12, 74, 110] }
-                    });
-                    currentY = doc.lastAutoTable.finalY + 8;
+            const pageW = doc.internal.pageSize.getWidth();
+            const pageH = doc.internal.pageSize.getHeight();
+            const marginX = 10;
+            const contentW = pageW - marginX * 2;
+            const baseFont = isPortrait ? 6.5 : 7.2;
+
+            let currentY = 10;
+
+            const ensureSpace = (neededMm) => {
+                if (currentY + neededMm > pageH - 14) {
+                    doc.addPage();
+                    currentY = 14;
                 }
+            };
+            const drawSectionTitle = (title) => {
+                ensureSpace(16);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(8.8);
+                doc.setTextColor(12, 74, 110);
+                doc.text(pdfSafeText(title.toUpperCase()), marginX, currentY);
+                doc.setDrawColor(203, 213, 225);
+                doc.setLineWidth(0.35);
+                doc.line(marginX, currentY + 1.4, pageW - marginX, currentY + 1.4);
+                currentY += 4.2;
+            };
+
+            // Cabeçalho
+            doc.setFillColor(12, 74, 110);
+            doc.roundedRect(marginX, currentY, contentW, 18, 2, 2, 'F');
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(13);
+            doc.setTextColor(255, 255, 255);
+            doc.text(pdfSafeText('HidroControl — Relatório de Leituras e Vazões'), marginX + 4, currentY + 7.5);
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8);
+            doc.setTextColor(224, 242, 254);
+            doc.text(pdfSafeText(cfg.location || 'Captação • Piscinões • Sede'), marginX + 4, currentY + 13.5);
+            doc.text(pdfSafeText(`Período: ${data.periodLabel} (${data.periodDays} dia(s))`), pageW - marginX - 4, currentY + 7.5, { align: 'right' });
+            doc.text(pdfSafeText(`Emitido em ${data.generatedAt}`), pageW - marginX - 4, currentY + 13.5, { align: 'right' });
+            currentY += 21;
+
+            // Faixa de filtros
+            const eqNames = Array.isArray(cfg.equipmentIds)
+                ? cfg.equipmentIds.map(id => data.eqMap[id]?.code).filter(Boolean)
+                : state.equipments.map(e => e.code);
+            const eqSummaryStr = eqNames.length > 12 ? `${eqNames.length} equipamentos selecionados` : (eqNames.join(', ') || 'Todos');
+            const typeLbl = cfg.type === 'hidrometro' ? 'Hidrômetros' : cfg.type === 'horimetro' ? 'Horímetros' : 'Todos';
+            const filterTxt = pdfSafeText(`Filtros: Setor: ${cfg.sector} | Tipo: ${typeLbl} | Ordem: ${cfg.sort === 'desc' ? 'Recentes' : 'Antigas'} | Equipamentos: ${eqSummaryStr}`);
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(6.8);
+            const filterLines = doc.splitTextToSize(filterTxt, contentW - 6);
+            const filterBoxH = Math.max(7, filterLines.length * 3.2 + 3.2);
+            doc.setFillColor(241, 245, 249);
+            doc.setDrawColor(203, 213, 225);
+            doc.roundedRect(marginX, currentY, contentW, filterBoxH, 1.5, 1.5, 'FD');
+            doc.setTextColor(30, 41, 59);
+            doc.text(filterLines, marginX + 3, currentY + 4.3);
+            currentY += filterBoxH + 4.5;
+
+            // KPIs
+            if (cfg.optKpis) {
+                ensureSpace(18);
+                const kpis = [
+                    { label: 'VOLUME PRINCIPAL', val: `${formatNum(data.totalVolPrimary, 2)} m³`, sub: data.hasSecondary ? `Sec.: ${formatNum(data.totalVolSecondary, 2)} m³` : 'Principais', bar: [2, 132, 199] },
+                    { label: 'MÉDIA DIÁRIA', val: `${formatNum(data.avgVolPerDay, 2)} m³/dia`, sub: `${data.periodDays} dia(s)`, bar: [2, 132, 199] },
+                    { label: 'HORAS TOTAIS', val: `${formatNum(data.totalHours, 2)} h`, sub: `${formatNum(data.totalHours / data.periodDays, 2)} h/dia`, bar: [217, 119, 6] },
+                    { label: 'VAZÃO MÉDIA', val: data.avgFlow ? `${formatNum(data.avgFlow, 2)} m³/h` : '—', sub: 'Conjuntos', bar: [12, 74, 110] },
+                    { label: 'LEITURAS', val: String(data.readings.length), sub: `${data.hydroSummary.length} hidr. | ${data.linkedSets.length} conj.`, bar: [5, 150, 105] }
+                ];
+                const gap = 2.5;
+                const cardW = (contentW - gap * 4) / 5;
+                kpis.forEach((k, idx) => {
+                    const x = marginX + idx * (cardW + gap);
+                    doc.setFillColor(248, 250, 252);
+                    doc.setDrawColor(203, 213, 225);
+                    doc.roundedRect(x, currentY, cardW, 14.5, 1.2, 1.2, 'FD');
+                    doc.setFillColor(k.bar[0], k.bar[1], k.bar[2]);
+                    doc.rect(x, currentY, 1.3, 14.5, 'F');
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(5.5);
+                    doc.setTextColor(71, 85, 105);
+                    doc.text(pdfSafeText(k.label), x + 3, currentY + 3.8);
+                    doc.setFontSize(isPortrait ? 8.2 : 9.8);
+                    doc.setTextColor(15, 23, 42);
+                    doc.text(pdfSafeText(k.val), x + 3, currentY + 9);
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(5.5);
+                    doc.setTextColor(100, 116, 139);
+                    doc.text(pdfSafeText(k.sub), x + 3, currentY + 12.6);
+                });
+                currentY += 19.5;
+            }
+
+            const commonTableOpts = {
+                margin: { top: 14, left: marginX, right: marginX, bottom: 14 },
+                styles: { fontSize: baseFont, cellPadding: 1.7, lineColor: [203, 213, 225], lineWidth: 0.15, textColor: [15, 23, 42], overflow: 'linebreak' },
+                headStyles: { fillColor: [12, 74, 110], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: Math.max(5.8, baseFont - 0.5) },
+                alternateRowStyles: { fillColor: [248, 250, 252] }
+            };
+
+            // Resumo por Setor
+            if (cfg.optSectors && data.sectorSummary.length) {
+                drawSectionTitle('Resumo por Setor');
+                const headCols = data.hasSecondary
+                    ? [['Setor', 'Leit.', 'Vol. Princ. (m³)', 'Vol. Sec. (m³)', 'Média (m³/dia)', 'Horas (h)', 'Vazão (m³/h)']]
+                    : [['Setor', 'Leit.', 'Vol. Princ. (m³)', 'Média (m³/dia)', 'Horas (h)', 'Vazão (m³/h)']];
+                const body = data.sectorSummary.map(s => data.hasSecondary
+                    ? [pdfSafeText(s.sector), String(s.count), formatNum(s.volPrimary, 2), s.volSecondary ? formatNum(s.volSecondary, 2) : '—', formatNum(s.volPrimary / data.periodDays, 2), s.hours ? formatNum(s.hours, 2) : '—', s.flow ? formatNum(s.flow, 2) : '—']
+                    : [pdfSafeText(s.sector), String(s.count), formatNum(s.volPrimary, 2), formatNum(s.volPrimary / data.periodDays, 2), s.hours ? formatNum(s.hours, 2) : '—', s.flow ? formatNum(s.flow, 2) : '—']);
+                const numStart = 1;
+                const colStyles = {};
+                for (let c = numStart; c < headCols[0].length; c++) colStyles[c] = { halign: 'right' };
+                doc.autoTable({ ...commonTableOpts, startY: currentY, head: headCols, body, columnStyles: colStyles });
+                currentY = doc.lastAutoTable.finalY + 6;
+            }
+
+            // Vazão por Conjunto Vinculado (Resumo)
+            if (includeLinked && data.linkedSets.length) {
+                drawSectionTitle(`Vazão por Conjunto Vinculado — Resumo (${data.periodDays} dia(s))`);
+                doc.autoTable({
+                    ...commonTableOpts,
+                    startY: currentY,
+                    head: [['Setor', 'Hidrômetro', 'Horímetro(s)', 'Vol. (m³)', 'Média (m³/dia)', 'Horas (h)', 'Média (h/dia)', 'Vazão (m³/h)']],
+                    body: data.linkedSets.map(s => [
+                        pdfSafeText(s.eq.sector),
+                        pdfSafeText(`${s.eq.name} (${s.eq.code})${s.eq.includeInTotals === false ? ' [Sec.]' : ''}`),
+                        pdfSafeText(`${s.codes.join(', ')}${s.hrsFromFallback ? ' *' : ''}`),
+                        formatNum(s.vol, 2),
+                        formatNum(s.avgVolPerDay, 2),
+                        formatNum(s.hrs, 2),
+                        formatNum(s.avgHrsPerDay, 2),
+                        s.flow !== null ? formatNum(s.flow, 2) : '—'
+                    ]),
+                    columnStyles: { 3: { halign: 'right' }, 4: { halign: 'right' }, 5: { halign: 'right' }, 6: { halign: 'right' }, 7: { halign: 'right', fontStyle: 'bold' } }
+                });
+                currentY = doc.lastAutoTable.finalY + 6;
+            }
+
+            // Vazão por Hidrômetro — Resumo (m³/dia e m³/h)
+            if (includeHydroFlow && data.hydroSummary.length) {
+                drawSectionTitle('Vazão por Hidrômetro — Por Dia (m³/dia) e Por Hora (m³/h)');
+                doc.autoTable({
+                    ...commonTableOpts,
+                    startY: currentY,
+                    head: [['Setor', 'Hidrômetro', 'Leit.', 'Vol. (m³)', 'Vazão/Dia (m³/dia)', 'Tempo Ref. (h)', 'Vazão/Hora (m³/h)', 'Base do Cálculo']],
+                    body: data.hydroSummary.map(h => {
+                        const dayTxt = h.daysWithReadings !== data.periodDays
+                            ? `${formatNum(h.avgVolPerPeriodDay, 2)}
+(${formatNum(h.avgVolPerReadingDay, 2)} /d lido)`
+                            : formatNum(h.avgVolPerPeriodDay, 2);
+                        const refTxt = h.refHours ? `${formatNum(h.refHours, 2)} h${h.note ? `
+(${h.note})` : ''}` : '—';
+                        return [
+                            pdfSafeText(h.eq.sector),
+                            pdfSafeText(`${h.eq.name}
+${h.eq.code}${h.mult > 1 ? ` • x${h.mult}` : ''}${h.isSecondary ? ' • Sec.' : ''}`),
+                            String(h.readingCount),
+                            formatNum(h.totalVol, 2),
+                            pdfSafeText(dayTxt),
+                            pdfSafeText(refTxt),
+                            h.flowHour !== null ? formatNum(h.flowHour, 2) : '—',
+                            pdfSafeText(h.flowBasis)
+                        ];
+                    }),
+                    columnStyles: {
+                        2: { halign: 'right' },
+                        3: { halign: 'right' },
+                        4: { halign: 'right', textColor: [2, 132, 199], fontStyle: 'bold' },
+                        5: { halign: 'right' },
+                        6: { halign: 'right', fontStyle: 'bold' }
+                    }
+                });
+                currentY = doc.lastAutoTable.finalY + 6;
+            }
+
+            // Vazão por Conjunto — Dia a Dia
+            if (includeDailyDetail && data.linkedSetsDaily.length) {
+                drawSectionTitle('Vazão por Conjunto — Dia a Dia');
+                const body = [];
+                let lastDate = null;
+                data.linkedSetsDaily.forEach(row => {
+                    const dLabel = row.dateKey === 'sem-data' ? 'Sem data' : formatDateKeyBR(row.dateKey);
+                    if (row.dateKey !== lastDate) {
+                        body.push([{ content: pdfSafeText(dLabel), colSpan: 7, styles: { fillColor: [226, 232, 240], textColor: [15, 23, 42], fontStyle: 'bold' } }]);
+                        lastDate = row.dateKey;
+                    }
+                    body.push([
+                        pdfSafeText(dLabel),
+                        pdfSafeText(row.eq.sector),
+                        pdfSafeText(`${row.eq.name} (${row.eq.code})`),
+                        pdfSafeText(`${row.codes.join(', ')}${row.hrsFromFallback ? ' *' : ''}`),
+                        row.hasHydroRead ? formatNum(row.vol, 2) : '—',
+                        row.hrs ? formatNum(row.hrs, 2) : '—',
+                        row.flow !== null ? formatNum(row.flow, 2) : '—'
+                    ]);
+                });
+                doc.autoTable({
+                    ...commonTableOpts,
+                    startY: currentY,
+                    head: [['Data', 'Setor', 'Conjunto (Hidrômetro)', 'Horímetro(s)', 'Vol./dia (m³)', 'Horas (h)', 'Vazão (m³/h)']],
+                    body,
+                    columnStyles: { 4: { halign: 'right', textColor: [2, 132, 199] }, 5: { halign: 'right', textColor: [180, 83, 9] }, 6: { halign: 'right', fontStyle: 'bold' } }
+                });
+                currentY = doc.lastAutoTable.finalY + 6;
+            }
+
+            // Vazão por Hidrômetro — Dia a Dia
+            if (includeDailyDetail && data.hydroDaily.length) {
+                drawSectionTitle('Vazão por Hidrômetro — Dia a Dia (m³/dia e m³/h)');
+                const body = [];
+                let lastDate = null;
+                data.hydroDaily.forEach(row => {
+                    const dLabel = row.dateKey === 'sem-data' ? 'Sem data' : formatDateKeyBR(row.dateKey);
+                    if (row.dateKey !== lastDate) {
+                        body.push([{ content: pdfSafeText(dLabel), colSpan: 7, styles: { fillColor: [226, 232, 240], textColor: [15, 23, 42], fontStyle: 'bold' } }]);
+                        lastDate = row.dateKey;
+                    }
+                    const volStr = row.equiv24h !== null ? `${formatNum(row.volDay, 2)}
+(~${formatNum(row.equiv24h, 1)} /24h)` : formatNum(row.volDay, 2);
+                    body.push([
+                        pdfSafeText(dLabel),
+                        pdfSafeText(row.eq.sector),
+                        pdfSafeText(`${row.eq.name} (${row.eq.code})${row.isSecondary ? ' [Sec.]' : ''}${row.readingCount > 1 ? ` • ${row.readingCount} leit.` : ''}`),
+                        pdfSafeText(volStr),
+                        pdfSafeText(row.refLabel),
+                        row.flowHour !== null ? formatNum(row.flowHour, 2) : '—',
+                        pdfSafeText(row.basis)
+                    ]);
+                });
+                doc.autoTable({
+                    ...commonTableOpts,
+                    startY: currentY,
+                    head: [['Data', 'Setor', 'Hidrômetro', 'Vol./dia (m³)', 'Tempo Ref.', 'Vazão (m³/h)', 'Base']],
+                    body,
+                    columnStyles: { 3: { halign: 'right', textColor: [2, 132, 199] }, 4: { halign: 'right' }, 5: { halign: 'right', fontStyle: 'bold' } }
+                });
+                currentY = doc.lastAutoTable.finalY + 6;
+            }
+
+            // Totais por Equipamento
+            if (cfg.optByEquip && data.equipSummary.length) {
+                drawSectionTitle(`Totais e Médias por Equipamento (${data.periodDays} dia(s))`);
+                doc.autoTable({
+                    ...commonTableOpts,
+                    startY: currentY,
+                    head: [['Setor', 'Equipamento', 'Leit.', 'Inicial', 'Final', 'Total no Período', 'Média / dia', 'Vazão / hora']],
+                    body: data.equipSummary.map(item => {
+                        const isWater = item.eq.type === 'hidrometro';
+                        const flowStr = (isWater && item.flowHour !== null) ? `${formatNum(item.flowHour, 2)} m³/h
+(${item.flowBasisShort})` : '—';
+                        return [
+                            pdfSafeText(item.eq.sector),
+                            pdfSafeText(`${item.eq.name} (${item.eq.code})${isWater && item.eq.includeInTotals === false ? ' [Sec.]' : ''}`),
+                            String(item.count),
+                            formatNum(item.firstPrev, 2),
+                            formatNum(item.lastCurr, 2),
+                            pdfSafeText(`${formatNum(item.totalReal, 2)} ${item.unit}`),
+                            pdfSafeText(`${formatNum(item.avgPerDay, 2)} ${isWater ? 'm³/dia' : 'h/dia'}`),
+                            pdfSafeText(flowStr)
+                        ];
+                    }),
+                    columnStyles: { 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' }, 5: { halign: 'right', fontStyle: 'bold' }, 6: { halign: 'right' }, 7: { halign: 'right' } }
+                });
+                currentY = doc.lastAutoTable.finalY + 6;
+            }
+
+            // Gráficos (quando online e marcado)
+            if (cfg.optCharts) {
+                const chartImgs = renderReportChartImages(data);
+                if (chartImgs && (chartImgs.volUrl || chartImgs.hrUrl)) {
+                    const boxH = isPortrait ? 44 : 58;
+                    ensureSpace(boxH + 14);
+                    drawSectionTitle('Gráficos — Volume e Horas no Período');
+                    const gap = 4;
+                    const halfW = (contentW - gap) / 2;
+                    if (chartImgs.volUrl && chartImgs.hrUrl) {
+                        doc.setDrawColor(203, 213, 225);
+                        doc.roundedRect(marginX, currentY, halfW, boxH, 1.5, 1.5, 'S');
+                        doc.setFontSize(7); doc.setFont('helvetica', 'bold'); doc.setTextColor(15, 23, 42);
+                        doc.text(pdfSafeText('Volume por Hidrômetro (m³)'), marginX + 2.5, currentY + 4.5);
+                        doc.addImage(chartImgs.volUrl, 'PNG', marginX + 2, currentY + 6, halfW - 4, boxH - 8);
+
+                        const x2 = marginX + halfW + gap;
+                        doc.roundedRect(x2, currentY, halfW, boxH, 1.5, 1.5, 'S');
+                        doc.text(pdfSafeText('Horas por Horímetro (h)'), x2 + 2.5, currentY + 4.5);
+                        doc.addImage(chartImgs.hrUrl, 'PNG', x2 + 2, currentY + 6, halfW - 4, boxH - 8);
+                    } else {
+                        const url = chartImgs.volUrl || chartImgs.hrUrl;
+                        const label = chartImgs.volUrl ? 'Volume por Hidrômetro (m³)' : 'Horas por Horímetro (h)';
+                        doc.setDrawColor(203, 213, 225);
+                        doc.roundedRect(marginX, currentY, contentW, boxH, 1.5, 1.5, 'S');
+                        doc.setFontSize(7); doc.setFont('helvetica', 'bold'); doc.setTextColor(15, 23, 42);
+                        doc.text(pdfSafeText(label), marginX + 2.5, currentY + 4.5);
+                        doc.addImage(url, 'PNG', marginX + 2, currentY + 6, contentW - 4, boxH - 8);
+                    }
+                    currentY += boxH + 6;
+                }
+            }
+
+            // Todas as leituras (tabela completa)
+            if (cfg.optTable) {
+                drawSectionTitle(`Todas as Leituras — Detalhamento Completo (${data.readings.length} registro(s))`);
                 const groupedByDate = groupReadingsByLinkedSet(data.readings, data.eqMap, cfg.sort);
                 const bodyRows = [];
                 groupedByDate.forEach(dateBlock => {
                     dateBlock.groups.forEach(g => {
                         const dLabel = g.dateKey === 'sem-data' ? 'Sem data' : formatDateKeyBR(g.dateKey);
                         if (g.isLinkedGroup) {
-                            const flowText = g.flow ? `${formatNum(g.flow, 1)} m3/h` : '—';
+                            const flowText = g.flow ? `${formatNum(g.flow, 2)} m³/h` : '—';
                             bodyRows.push([{
-                                content: pdfSafeText(`${dLabel} — Conjunto: ${g.hydroEq.name} (${g.hydroEq.code} <-> ${g.linkedCodes.join(', ')}) | Vol.: ${formatNum(g.totalVol, 2)} m3 | Horas: ${formatNum(g.totalHrs, 2)} h | Vazão: ${flowText}`),
-                                colSpan: 7,
+                                content: pdfSafeText(`${dLabel} — Conjunto: ${g.hydroEq.name} (${g.hydroEq.code} <-> ${g.linkedCodes.join(', ')}) | Vol.: ${formatNum(g.totalVol, 2)} m³ | Horas: ${formatNum(g.totalHrs, 2)} h | Vazão: ${flowText}`),
+                                colSpan: 8,
                                 styles: { fillColor: [224, 242, 254], textColor: [12, 74, 110], fontStyle: 'bold' }
                             }]);
                         }
                         g.readings.forEach(r => {
                             const eq = data.eqMap[r.equipmentId];
                             if (!eq) return;
+                            const isWater = eq.type === 'hidrometro';
+                            const rMult = Number(r.multiplier) || 1;
+                            const rawDiffVal = r.rawDiff !== undefined ? r.rawDiff : (r.diff / rMult);
+                            const isClock = isReadingClockTracked(r, eq);
+                            const horaStr = isClock ? `${formatTimeBR(r.dateTime, r.collectionTime)} (rel.)` : formatTimeBR(r.dateTime);
+                            const notesParts = [];
+                            if (isWater && rMult > 1) notesParts.push(`(${formatNum(rawDiffVal, 2)} x${rMult})`);
+                            if (r.isRollover) notesParts.push('Virada/troca');
+                            if (isWater && !g.isLinkedGroup) {
+                                const rf = data.readingFlowMap[r.id];
+                                if (rf && rf.m3h !== null) notesParts.push(`${formatNum(rf.m3h, 2)} m³/h (${rf.label})`);
+                            }
+                            const diffStr = formatSignedDiff(r.diff, getUnit(eq.type), 2) + (notesParts.length ? `
+${notesParts.join(' • ')}` : '');
+                            const obsStr = `${r.isRollover ? '[Virada] ' : ''}${r.obs || '—'}`;
+                            const rowFill = g.isLinkedGroup ? (isWater ? [240, 249, 255] : [255, 251, 235]) : null;
+                            const diffColor = r.diff < 0 ? [220, 38, 38] : (isWater ? [2, 132, 199] : [180, 83, 9]);
                             bodyRows.push([
-                                formatDateTimeBR(r.dateTime),
-                                pdfSafeText(eq.sector),
-                                pdfSafeText(`${eq.name} (${eq.code})`),
-                                formatNum(r.previousValue, 2),
-                                formatNum(r.currentValue, 2),
-                                pdfSafeText(formatSignedDiff(r.diff, getUnit(eq.type), 2)),
-                                pdfSafeText(r.operator || '—')
+                                { content: pdfSafeText(`${dLabel}
+${horaStr}`), styles: rowFill ? { fillColor: rowFill } : {} },
+                                { content: pdfSafeText(eq.sector), styles: rowFill ? { fillColor: rowFill } : {} },
+                                { content: pdfSafeText(`${eq.name}
+${eq.code}${isWater && rMult > 1 ? ` • x${rMult}` : ''}${isWater && eq.includeInTotals === false ? ' • Sec.' : ''}`), styles: rowFill ? { fillColor: rowFill } : {} },
+                                { content: formatNum(r.previousValue, 2), styles: { halign: 'right', ...(rowFill ? { fillColor: rowFill } : {}) } },
+                                { content: formatNum(r.currentValue, 2), styles: { halign: 'right', fontStyle: 'bold', ...(rowFill ? { fillColor: rowFill } : {}) } },
+                                { content: pdfSafeText(diffStr), styles: { halign: 'right', textColor: diffColor, fontStyle: 'bold', ...(rowFill ? { fillColor: rowFill } : {}) } },
+                                { content: pdfSafeText(r.operator || '—'), styles: rowFill ? { fillColor: rowFill } : {} },
+                                { content: pdfSafeText(obsStr), styles: rowFill ? { fillColor: rowFill } : {} }
                             ]);
                         });
                     });
                 });
                 doc.autoTable({
+                    ...commonTableOpts,
                     startY: currentY,
-                    head: [['Data/Hora', 'Setor', 'Equipamento', 'Anterior', 'Atual', 'Diferença', 'Operador']],
+                    head: [['Data/Hora', 'Setor', 'Equipamento', 'Anterior', 'Atual', 'Cálculo / Dif. / Vazão', 'Operador', 'Obs.']],
                     body: bodyRows,
-                    styles: { fontSize: 7.5 }
+                    styles: { ...commonTableOpts.styles, fontSize: Math.max(5.8, baseFont - 0.4) }
                 });
+                currentY = doc.lastAutoTable.finalY + 5;
             }
+
+            // Notas explicativas
+            const footerNotes = [];
+            if (showFallbackNote) footerNotes.push('* Horímetro(s) vinculado(s) fora do filtro; usadas as horas registradas no mesmo período para o cálculo da vazão (m³/h).');
+            if (includeHydroFlow || includeDailyDetail) footerNotes.push('Legenda vazão/hora (m³/h): Horím. = volume / horas do(s) horímetro(s) vinculado(s) | Relógio/Intervalo = volume / horas entre leituras consecutivas | Base 24h (est.) = sem horímetro nem leitura anterior.');
+            if (footerNotes.length) {
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(6.5);
+                doc.setTextColor(71, 85, 105);
+                footerNotes.forEach(note => {
+                    const wrapped = doc.splitTextToSize(pdfSafeText(note), contentW);
+                    ensureSpace(wrapped.length * 3.1 + 2);
+                    doc.text(wrapped, marginX, currentY);
+                    currentY += wrapped.length * 3.1 + 1;
+                });
+                currentY += 3;
+            }
+
+            // Assinaturas
+            if (cfg.optSignatures) {
+                ensureSpace(22);
+                currentY += 10;
+                const sigW = (contentW - 24) / 2;
+                doc.setDrawColor(51, 65, 85);
+                doc.setLineWidth(0.3);
+                doc.line(marginX + 4, currentY, marginX + 4 + sigW - 4, currentY);
+                doc.line(marginX + sigW + 24, currentY, pageW - marginX - 4, currentY);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(7.5);
+                doc.setTextColor(51, 65, 85);
+                doc.text(pdfSafeText('Operador / Responsável Técnico'), marginX + 4 + (sigW - 4) / 2, currentY + 4, { align: 'center' });
+                doc.text(pdfSafeText('Conferência / Gestão'), marginX + sigW + 24 + (sigW - 4) / 2, currentY + 4, { align: 'center' });
+            }
+
+            // Rodapé com numeração em todas as páginas
+            const totalPages = doc.internal.getNumberOfPages();
+            for (let p = 1; p <= totalPages; p++) {
+                doc.setPage(p);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(6.5);
+                doc.setTextColor(100, 116, 139);
+                doc.text(pdfSafeText(`HidroControl — ${data.periodLabel}`), marginX, pageH - 6);
+                doc.text(pdfSafeText(`Página ${p} de ${totalPages}`), pageW - marginX, pageH - 6, { align: 'right' });
+            }
+
             doc.save(`HidroControl_Relatorio_${cfg.dateFrom || 'inicio'}_a_${cfg.dateTo || 'fim'}.pdf`);
             showToast('PDF baixado com sucesso!');
         }
@@ -3474,7 +4388,25 @@
         window.addEventListener('beforeprint', () => {
             if (reportPreparedManually) { reportPreparedManually = false; return; }
             const cfg = loadReportPrefs();
-            const fullCfg = { dateFrom: cfg.dateFrom || '', dateTo: cfg.dateTo || '', sector: cfg.sector || 'Todos', type: cfg.type || 'Todos', equipmentIds: Array.isArray(cfg.equipmentIds) ? cfg.equipmentIds : null, location: cfg.location || '', sort: cfg.sort || 'asc', orientation: cfg.orientation === 'portrait' ? 'portrait' : 'landscape', optKpis: true, optSectors: true, optByEquip: true, optTable: true, optCharts: false, optSignatures: true };
+            const fullCfg = {
+                dateFrom: cfg.dateFrom || '',
+                dateTo: cfg.dateTo || '',
+                sector: cfg.sector || 'Todos',
+                type: cfg.type || 'Todos',
+                equipmentIds: Array.isArray(cfg.equipmentIds) ? cfg.equipmentIds : null,
+                location: cfg.location || '',
+                sort: cfg.sort || 'asc',
+                orientation: cfg.orientation === 'portrait' ? 'portrait' : 'landscape',
+                optKpis: getReportBoolPref(cfg, 'optKpis', true),
+                optSectors: getReportBoolPref(cfg, 'optSectors', true),
+                optLinked: getReportBoolPref(cfg, 'optLinked', true),
+                optHydroFlow: getReportBoolPref(cfg, 'optHydroFlow', true),
+                optDailyDetail: getReportBoolPref(cfg, 'optDailyDetail', true),
+                optByEquip: getReportBoolPref(cfg, 'optByEquip', true),
+                optTable: getReportBoolPref(cfg, 'optTable', true),
+                optCharts: getReportBoolPref(cfg, 'optCharts', false),
+                optSignatures: getReportBoolPref(cfg, 'optSignatures', true)
+            };
             document.getElementById('dynamic-page-style').textContent = `@media print { @page { size: A4 ${fullCfg.orientation}; margin: 10mm; } }`;
             document.getElementById('print-report-root').innerHTML = buildPrintReportHTML(fullCfg, computeReportData(fullCfg));
         });
