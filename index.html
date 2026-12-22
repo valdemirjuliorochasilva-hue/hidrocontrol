@@ -1,0 +1,2877 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgroNutri Lab — Alta Produtividade | Interpretação Foliar e de Solo</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            agro: {
+              950: '#052e16',
+              900: '#064e3b',
+              800: '#065f46',
+              700: '#047857',
+              600: '#059669',
+              500: '#10b981',
+              100: '#d1fae5',
+              50: '#ecfdf5',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Estilos base e Modo Sol (Alto Contraste para uso em campo sob luz solar intensa) */
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f4f7f5;
+      color: #111827;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+
+    /* ========================================================================= */
+    /* MODO ENCAPSULADO NPK (APK / WEBVIEW)                                      */
+    /* ========================================================================= */
+    body.npk-embedded {
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 16px);
+      overscroll-behavior-y: contain;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    body.npk-embedded input,
+    body.npk-embedded select,
+    body.npk-embedded textarea {
+      -webkit-user-select: text;
+      user-select: text;
+      font-size: 16px !important; /* Evita zoom automático no Android WebView */
+    }
+    body.npk-embedded .header-main {
+      padding-top: max(0.65rem, env(safe-area-inset-top, 0px));
+    }
+
+    /* MODO SOL (Alto Contraste / Outdoor) */
+    body.sun-mode {
+      background-color: #ffffff !important;
+      color: #000000 !important;
+    }
+    body.sun-mode .card-surface {
+      background-color: #ffffff !important;
+      border: 2px solid #000000 !important;
+      box-shadow: none !important;
+    }
+    body.sun-mode input,
+    body.sun-mode select {
+      background-color: #ffffff !important;
+      color: #000000 !important;
+      border: 2px solid #000000 !important;
+      font-weight: 700 !important;
+    }
+    body.sun-mode .text-gray-500,
+    body.sun-mode .text-gray-600,
+    body.sun-mode .text-slate-500,
+    body.sun-mode .text-slate-600 {
+      color: #000000 !important;
+      font-weight: 600 !important;
+    }
+    body.sun-mode .bg-slate-50,
+    body.sun-mode .bg-gray-50,
+    body.sun-mode .bg-emerald-50 {
+      background-color: #f8fafc !important;
+      border-color: #000000 !important;
+    }
+    body.sun-mode .header-main {
+      background: #000000 !important;
+      color: #ffffff !important;
+      border-bottom: 3px solid #facc15 !important;
+    }
+    body.sun-mode .tab-active {
+      background-color: #facc15 !important;
+      color: #000000 !important;
+      border: 2px solid #000000 !important;
+    }
+
+    /* Transições suaves */
+    .tab-panel {
+      animation: fadeIn 0.2s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Custom Scrollbar discreta */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 9999px;
+    }
+
+    /* Estilos de Impressão (Laudo Técnico Limpo) */
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 10.5pt;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .card-surface {
+        box-shadow: none !important;
+        border: 1px solid #94a3b8 !important;
+        break-inside: avoid;
+        margin-bottom: 12px !important;
+      }
+      header {
+        background: #064e3b !important;
+        color: #ffffff !important;
+      }
+      .suf-track {
+        border: 1px solid #64748b !important;
+        background-color: #f1f5f9 !important;
+      }
+      .suf-fill {
+        border-right: 1px solid #000000 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast / Notificação Flutuante (Substitui alert()) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- Modal de Confirmação Customizado (Substitui confirm()) -->
+  <div id="confirm-modal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <h3 id="confirm-title" class="text-lg font-bold text-slate-900 mb-2">Confirmar ação</h3>
+      <p id="confirm-message" class="text-sm text-slate-600 mb-6">Tem certeza que deseja continuar?</p>
+      <div class="flex justify-end gap-3">
+        <button id="confirm-cancel" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-100 transition">Cancelar</button>
+        <button id="confirm-ok" class="px-4 py-2.5 rounded-xl bg-red-600 text-white font-semibold text-sm hover:bg-red-700 transition">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Modal de Relatório / Exportação NPK (Fallback para WebView / APK sem Blob/Print) -->
+  <div id="npk-export-modal" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-5 shadow-2xl border border-slate-200 flex flex-col max-h-[88vh]">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-3">
+        <div>
+          <h3 id="npk-modal-title" class="text-base font-extrabold text-slate-900">Exportação / Relatório NPK</h3>
+          <p id="npk-modal-subtitle" class="text-xs text-slate-500">Compatível com NPK WebView • Copie ou compartilhe diretamente</p>
+        </div>
+        <button onclick="closeNpkExportModal()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Fechar</button>
+      </div>
+      <textarea id="npk-modal-content" readonly rows="12"
+        class="w-full p-3 rounded-xl border border-slate-300 bg-slate-50 font-mono text-xs text-slate-800 flex-1 overflow-y-auto focus:outline-none"></textarea>
+      <div class="flex flex-wrap justify-end gap-2 mt-4">
+        <button onclick="retryDownloadFromModal()" class="px-4 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-xs sm:text-sm transition">
+          Baixar Arquivo
+        </button>
+        <button onclick="shareNpkModalContent()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition">
+          Compartilhar (Android / WhatsApp)
+        </button>
+        <button onclick="copyNpkModalContent()" class="px-4 py-2.5 rounded-xl bg-agro-800 hover:bg-agro-900 text-white font-bold text-xs sm:text-sm transition">
+          Copiar Texto / CSV
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cabeçalho Principal -->
+  <header class="header-main bg-gradient-to-r from-agro-950 via-agro-900 to-agro-800 text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-3">
+      <!-- Logo & Marca -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center shrink-0">
+          <!-- Ícone SVG Folha + Grão de Café -->
+          <svg class="w-6 h-6 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-none">AgroNutri Lab — Alta Produtividade</h1>
+            <span id="npk-env-badge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-400/25 text-amber-200 border border-amber-400/40">Alta Performance</span>
+          </div>
+          <p class="text-xs text-emerald-200/90 mt-0.5 hidden sm:block">Padrão 5ª Aproximação MG • Procafé • IAC • Manejo Nutricional de Alta Carga</p>
+        </div>
+      </div>
+
+      <!-- Ações Rápidas do Topo -->
+      <div class="flex items-center gap-2 no-print">
+        <!-- Botão Modo Sol -->
+        <button id="btn-sun-mode" onclick="toggleSunMode()" title="Alternar Alto Contraste para leitura sob o sol"
+          class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs sm:text-sm font-semibold transition">
+          <svg id="sun-icon" class="w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <span id="sun-label">Modo Sol</span>
+        </button>
+
+        <!-- Botão Imprimir / PDF -->
+        <button onclick="safePrintOrReport()" title="Imprimir ou Salvar Laudo Técnico em PDF"
+          class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs sm:text-sm font-semibold transition">
+          <svg class="w-4 h-4 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polyline points="6 9 6 2 18 2 18 9"/>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+            <rect x="6" y="14" width="12" height="8"/>
+          </svg>
+          <span class="hidden sm:inline">Imprimir / PDF</span>
+        </button>
+
+        <!-- Botão Baixar HTML Offline -->
+        <button onclick="downloadSelfHTML()" title="Salvar este aplicativo HTML no seu dispositivo para uso 100% offline"
+          class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-agro-950 text-xs sm:text-sm font-bold shadow-sm transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span class="hidden md:inline">Baixar App HTML</span>
+          <span class="md:hidden">HTML</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra Global de Seleção de Cultura & Nível Tecnológico -->
+    <div class="max-w-7xl mx-auto px-4 pb-3 no-print">
+      <div class="bg-agro-950/70 border border-emerald-400/25 rounded-2xl p-2.5 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs font-bold text-emerald-200">
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span>CULTURA &amp; NÍVEL TECNOLÓGICO ALVO:</span>
+        </div>
+        <select id="global-crop-profile" onchange="onGlobalProfileChange()"
+          class="w-full sm:w-auto sm:min-w-[380px] px-3 py-2 rounded-xl bg-white text-agro-950 text-xs sm:text-sm font-extrabold border border-emerald-300 shadow-xs outline-none cursor-pointer">
+          <option value="cafe_alta" selected>Café Arábica — Alta Produtividade (55 a 75+ sc/ha | Alta Carga)</option>
+          <option value="cafe_super">Café Arábica — Super Alta Produtividade Irrigado (&gt; 75 sc/ha)</option>
+          <option value="cafe_baixa">Café Arábica — Baixa Carga / Ano de Pousio (&lt; 35 sc/ha)</option>
+          <option value="soja_alta">Soja — Alta Produtividade (85 a 110+ sc/ha)</option>
+          <option value="milho_alta">Milho — Alta Produtividade (220 a 280+ sc/ha)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Navegação por Abas -->
+    <nav class="max-w-7xl mx-auto px-4 pb-3 no-print">
+      <div class="grid grid-cols-3 gap-2 bg-black/25 p-1.5 rounded-2xl border border-white/10">
+        <button id="tab-btn-foliar" onclick="switchTab('foliar')"
+          class="tab-btn tab-active flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-agro-950 shadow transition">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+          </svg>
+          <span>Análise Foliar</span>
+        </button>
+
+        <button id="tab-btn-solo" onclick="switchTab('solo')"
+          class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-emerald-100 hover:bg-white/10 transition">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M2 22h20"/>
+            <path d="M3 17h18"/>
+            <path d="M5 12h14"/>
+            <path d="M12 2v10"/>
+            <path d="m8 6 4-4 4 4"/>
+          </svg>
+          <span>Análise de Solo</span>
+        </button>
+
+        <button id="tab-btn-historico" onclick="switchTab('historico')"
+          class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-emerald-100 hover:bg-white/10 transition">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+          </svg>
+          <span>Histórico <span id="history-badge" class="ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-emerald-500/30 text-white">0</span></span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 sm:py-6">
+
+    <!-- ===================================================================== -->
+    <!-- ABA 1: ANÁLISE FOLIAR                                                 -->
+    <!-- ===================================================================== -->
+    <section id="panel-foliar" class="tab-panel space-y-6">
+      <!-- Barra de Ações Rápidas Foliar -->
+      <div class="card-surface bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex flex-wrap items-center justify-between gap-3 no-print">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+            <span class="w-2.5 h-6 rounded-full bg-agro-600 inline-block"></span>
+            Diagnóstico Nutricional Foliar — Alta Produtividade
+          </h2>
+          <p id="foliar-ref-subtitle" class="text-xs text-slate-500 mt-0.5">Referência Calibrada: Café Arábica Alta Carga (55–75+ sc/ha) • 3º e 4º pares de folhas</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-load-foliar-example" onclick="loadFoliarExample()" class="px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            <span id="btn-foliar-example-label">Carregar Exemplo (Café Alta Carga)</span>
+          </button>
+          <button onclick="clearFoliarForm()" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition">
+            Limpar
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Coluna Esquerda: Entradas de Dados -->
+        <div class="lg:col-span-5 space-y-5 no-print">
+          <!-- Identificação da Amostra -->
+          <div class="card-surface bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-agro-800 border-b border-slate-100 pb-2">1. Identificação &amp; Carga Pendente</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Talhão / Gleba *</label>
+                <input type="text" id="fol-talhao" placeholder="Ex: Talhão 04 - Pivô Central" value="Talhão 04 - Pivô Alta Carga"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-agro-500 focus:border-agro-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Cultivar / Variedade</label>
+                <input type="text" id="fol-cultivar" placeholder="Ex: Catuaí 144 / Arara / Paraíso 2" value="Arara / Catuaí 144"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-agro-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Estádio Fenológico</label>
+                <select id="fol-estadio" onchange="recalculateFoliar()"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-agro-500 outline-none">
+                  <option value="pre_florada">Pré-florada / Florada (Set–Out)</option>
+                  <option value="chumbinho" selected>Chumbinho / Expansão (Nov–Dez)</option>
+                  <option value="granacao">Granação / Enchimento (Jan–Mar)</option>
+                  <option value="pos_colheita">Pós-colheita / Repouso (Jul–Ago)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Data da Coleta</label>
+                <input type="date" id="fol-data"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-agro-500 outline-none" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1">Carga Pendente / Produtividade Alvo (sc/ha)</label>
+                <input type="number" step="1" id="fol-prod" value="68" oninput="recalculateFoliar()"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-extrabold text-agro-900 focus:ring-2 focus:ring-agro-500 outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Macronutrientes -->
+          <div class="card-surface bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-agro-800">2. Macronutrientes</h3>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-agro-800 border border-emerald-200">Unidade: g/kg</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">N (Nitrogênio)</label>
+                <input type="number" step="0.1" id="fol-N" placeholder="30.0 - 35.0" oninput="recalculateFoliar()"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">P (Fósforo)</label>
+                <input type="number" step="0.05" id="fol-P" placeholder="1.6 - 2.2" oninput="recalculateFoliar()"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">K (Potássio)</label>
+                <input type="number" step="0.1" id="fol-K" placeholder="22.0 - 27.0" oninput="recalculateFoliar()"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Ca (Cálcio)</label>
+                <input type="number" step="0.1" id="fol-Ca" placeholder="12.0 - 16.0" oninput="recalculateFoliar()"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Mg (Magnésio)</label>
+                <input type="number" step="0.1" id="fol-Mg" placeholder="3.5 - 5.0" oninput="recalculateFoliar()"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">S (Enxofre)</label>
+                <input type="number" step="0.05" id="fol-S" placeholder="1.8 - 2.5" oninput="recalculateFoliar()"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Micronutrientes -->
+          <div class="card-surface bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-agro-800">3. Micronutrientes</h3>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-agro-800 border border-emerald-200">Unidade: mg/kg (ppm)</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">B (Boro)</label>
+                <input type="number" step="1" id="fol-B" placeholder="50 - 80" oninput="recalculateFoliar()"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Zn (Zinco)</label>
+                <input type="number" step="0.5" id="fol-Zn" placeholder="15 - 25" oninput="recalculateFoliar()"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Fe (Ferro)</label>
+                <input type="number" step="1" id="fol-Fe" placeholder="70 - 150" oninput="recalculateFoliar()"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Mn (Manganês)</label>
+                <input type="number" step="1" id="fol-Mn" placeholder="50 - 120" oninput="recalculateFoliar()"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Cu (Cobre)</label>
+                <input type="number" step="0.5" id="fol-Cu" placeholder="10 - 20" oninput="recalculateFoliar()"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Botões de Salvar / Exportar -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button onclick="saveFoliarAnalysis()"
+              class="py-3 px-2.5 rounded-xl bg-agro-700 hover:bg-agro-800 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Salvar
+            </button>
+            <button onclick="exportCurrentReportWhatsApp('foliar')"
+              class="py-3 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              WhatsApp
+            </button>
+            <button onclick="exportCurrentFoliarCSV()"
+              class="py-3 px-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+              CSV + Laudo
+            </button>
+            <button onclick="downloadVisualReport('foliar')"
+              class="py-3 px-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="8" y1="17" x2="8" y2="11"/><line x1="12" y1="17" x2="12" y2="7"/><line x1="16" y1="17" x2="16" y2="13"/></svg>
+              Laudo + Gráficos
+            </button>
+          </div>
+        </div>
+
+        <!-- Coluna Direita: Resultados & Interpretação Foliar -->
+        <div class="lg:col-span-7 space-y-5">
+          <!-- Cabeçalho exclusivo para Impressão -->
+          <div class="hidden print-only border-b-2 border-agro-800 pb-3 mb-4">
+            <h2 class="text-xl font-bold text-agro-950">LAUDO DE INTERPRETAÇÃO FOLIAR - AGRONUTRI LAB</h2>
+            <p id="print-foliar-meta" class="text-sm text-slate-700 mt-1"></p>
+          </div>
+          <!-- Gráfico de Suficiência Normalizada -->
+          <div class="card-surface bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-sm font-bold uppercase tracking-wider text-agro-800">Índice de Suficiência — Alta Performance (%)</h3>
+                <p class="text-xs text-slate-500">Faixa verde (85% a 115%) representa o patamar de alta produtividade sem luxo ou carência</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5 text-[11px] font-semibold">
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-600 inline-block"></span>Deficiente</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>Baixo/Atenção</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></span>Ideal Alta Prod.</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-purple-600 inline-block"></span>Alto</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-fuchsia-600 inline-block"></span>Excesso/Toxidez</span>
+              </div>
+            </div>
+            <div id="foliar-chart-container" class="w-full overflow-x-auto">
+              <!-- Renderizado via JS -->
+            </div>
+          </div>
+
+          <!-- Tabela Detalhada de Faixas -->
+          <div class="card-surface bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-agro-800 mb-3">Interpretação por Nutriente</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="border-b-2 border-slate-200 text-slate-600">
+                    <th class="py-2 px-2">Nutriente</th>
+                    <th class="py-2 px-2">Teor</th>
+                    <th class="py-2 px-2">Faixa Ideal</th>
+                    <th class="py-2 px-2">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="foliar-table-body" class="divide-y divide-slate-100">
+                  <!-- Preenchido via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Relações Nutricionais Críticas -->
+          <div class="card-surface bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-agro-800 mb-3">Relações Nutricionais Críticas (Equilíbrio Fisiológico)</h3>
+            <div id="foliar-ratios-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <!-- Cards de Relações via JS -->
+            </div>
+          </div>
+
+          <!-- Diagnóstico Agronômico & Sugestão de Manejo -->
+          <div class="card-surface bg-emerald-50/70 rounded-2xl p-5 shadow-sm border border-emerald-200">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-agro-900 flex items-center gap-2">
+                <svg class="w-5 h-5 text-agro-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+                Parecer Técnico &amp; Manejo Recomendado
+              </h3>
+              <button onclick="safePrintOrReport()" class="no-print text-xs font-bold text-agro-800 underline hover:text-agro-950">Imprimir Laudo</button>
+            </div>
+            <ul id="foliar-diagnostics-list" class="space-y-2.5 text-xs sm:text-sm text-slate-800">
+              <!-- Diagnósticos via JS -->
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 2: ANÁLISE DE SOLO                                                -->
+    <!-- ===================================================================== -->
+    <section id="panel-solo" class="tab-panel hidden space-y-6">
+      <!-- Barra Superior Solo -->
+      <div class="card-surface bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex flex-wrap items-center justify-between gap-3 no-print">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+            <span class="w-2.5 h-6 rounded-full bg-amber-600 inline-block"></span>
+            Análise de Solo &amp; Recomendação de Alta Produtividade
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">Construção de Perfil • V% 65–70% • P-rem / Argila • Calagem, Gessagem &amp; Adubação (NPK + S + B + Zn)</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="loadSoilExample()" class="px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            <span id="btn-soil-example-label">Carregar Exemplo Solo (Alta Carga)</span>
+          </button>
+          <button onclick="clearSoilForm()" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition">
+            Limpar
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Coluna Esquerda: Inputs de Solo -->
+        <div class="lg:col-span-5 space-y-5 no-print">
+          <!-- Identificação & Textura -->
+          <div class="card-surface bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-agro-800 border-b border-slate-100 pb-2">1. Perfil, Textura &amp; Fósforo Remanescente</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1">Talhão / Gleba *</label>
+                <input type="text" id="solo-talhao" value="Talhão 04 - Pivô Alta Carga" placeholder="Ex: Talhão 02 - Lavoura Irrigada"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Profundidade</label>
+                <select id="solo-prof" onchange="recalculateSoil()"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold bg-white">
+                  <option value="0-20" selected>0 - 20 cm (Camada Arável)</option>
+                  <option value="20-40">20 - 40 cm (Subsuperfície / Gessagem)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Teor de Argila (%)</label>
+                <input type="number" step="1" id="solo-argila" value="45" oninput="recalculateSoil()"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">P-rem (mg/L) <span class="text-[10px] text-slate-400">(opcional)</span></label>
+                <input type="number" step="0.5" id="solo-prem" value="18" placeholder="Ex: 18" oninput="recalculateSoil()"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Classe Textural / Tampão</label>
+                <div id="solo-classe-textural" class="px-3 py-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold border border-slate-200">
+                  Argiloso (35-60%)
+                </div>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1">Produtividade Esperada / Meta (sc/ha)</label>
+                <input type="number" step="1" id="solo-prod" value="70" oninput="recalculateSoil()"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-extrabold text-agro-900" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Rotina Química Principal -->
+          <div class="card-surface bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-agro-800">2. Rotina Química (Macro &amp; Acidez)</h3>
+              <select id="solo-ph-type" onchange="recalculateSoil()" class="text-xs font-bold px-2 py-1 rounded-lg bg-slate-100 border border-slate-300 text-slate-800">
+                <option value="H2O" selected>pH em H₂O</option>
+                <option value="CaCl2">pH em CaCl₂</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div>
+                <label id="label-solo-ph" class="block text-xs font-bold text-slate-700 mb-1">pH (H₂O)</label>
+                <input type="number" step="0.1" id="solo-ph" oninput="recalculateSoil()"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">M.O. (dag/kg ou %)</label>
+                <input type="number" step="0.1" id="solo-mo" oninput="recalculateSoil()"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">P Mehlich-1 (mg/dm³)</label>
+                <input type="number" step="0.1" id="solo-P" oninput="recalculateSoil()"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">K (mg/dm³)</label>
+                <input type="number" step="1" id="solo-K" oninput="recalculateSoil()"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Ca²⁺ (cmolc/dm³)</label>
+                <input type="number" step="0.1" id="solo-Ca" oninput="recalculateSoil()"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Mg²⁺ (cmolc/dm³)</label>
+                <input type="number" step="0.1" id="solo-Mg" oninput="recalculateSoil()"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Al³⁺ (cmolc/dm³)</label>
+                <input type="number" step="0.05" id="solo-Al" oninput="recalculateSoil()"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">H + Al (cmolc/dm³)</label>
+                <input type="number" step="0.1" id="solo-HAl" oninput="recalculateSoil()"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">S-SO₄ (mg/dm³)</label>
+                <input type="number" step="0.5" id="solo-S" oninput="recalculateSoil()"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Micronutrientes Solo -->
+          <div class="card-surface bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-agro-800 border-b border-slate-100 pb-2">3. Micronutrientes no Solo (mg/dm³)</h3>
+            <div class="grid grid-cols-3 sm:grid-cols-5 gap-2.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">B</label>
+                <input type="number" step="0.05" id="solo-B" oninput="recalculateSoil()"
+                  class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Zn</label>
+                <input type="number" step="0.1" id="solo-Zn" oninput="recalculateSoil()"
+                  class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Fe</label>
+                <input type="number" step="1" id="solo-Fe" oninput="recalculateSoil()"
+                  class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Mn</label>
+                <input type="number" step="0.5" id="solo-Mn" oninput="recalculateSoil()"
+                  class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Cu</label>
+                <input type="number" step="0.1" id="solo-Cu" oninput="recalculateSoil()"
+                  class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Parâmetros de Calagem -->
+          <div class="card-surface bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-3">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-agro-800 border-b border-slate-100 pb-2">4. Métodos &amp; Parâmetros de Calagem e Gessagem</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Método Principal de Calagem</label>
+                <select id="solo-liming-method" onchange="recalculateSoil()"
+                  class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                  <option value="v_bases" selected>1. Saturação por Bases (V% - IAC)</option>
+                  <option value="mg_al_camg">2. Al³⁺ + Ca/Mg (5ª Aprox. MG)</option>
+                  <option value="ve_efetiva">3. Sat. Bases CTC Efetiva (Ve% MG)</option>
+                  <option value="albrecht">4. Equilíbrio CTC (Albrecht Ca/Mg)</option>
+                  <option value="smp_estimado">5. Tampão / pH Alvo (SMP Estimado)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Método Principal de Gessagem</label>
+                <select id="solo-gypsum-method" onchange="recalculateSoil()"
+                  class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                  <option value="argila_50" selected>1. Textura (Argila% × 50 - Embrapa)</option>
+                  <option value="prem_mg">2. Fósforo Remanescente (P-rem - 5ª Aprox. MG)</option>
+                  <option value="ca_subsolo">3. Elevação de Ca²⁺ Subsolo (Vitti)</option>
+                  <option value="v_subsolo">4. Saturação V% Subsuperfície (Caires)</option>
+                  <option value="enxofre_balanco">5. Suprimento de Enxofre (S-SO₄)</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">V% Meta (V₂)</label>
+                <input type="number" step="1" id="solo-V2" value="65" oninput="recalculateSoil()"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-extrabold text-agro-900" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">PRNT (%)</label>
+                <input type="number" step="1" id="solo-PRNT" value="85" oninput="recalculateSoil()"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Fator Prof. (p)</label>
+                <select id="solo-pfactor" onchange="recalculateSoil()"
+                  class="w-full px-2 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                  <option value="1.0" selected>1,0 (0–20 cm)</option>
+                  <option value="1.5">1,5 (0–30 cm)</option>
+                  <option value="2.0">2,0 (0–40 cm)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Botões Salvar & Exportar -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button onclick="saveSoilAnalysis()"
+              class="py-3 px-2.5 rounded-xl bg-agro-700 hover:bg-agro-800 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Salvar
+            </button>
+            <button onclick="exportCurrentReportWhatsApp('solo')"
+              class="py-3 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              WhatsApp
+            </button>
+            <button onclick="exportCurrentSoilCSV()"
+              class="py-3 px-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+              CSV + Laudo
+            </button>
+            <button onclick="downloadVisualReport('solo')"
+              class="py-3 px-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="8" y1="17" x2="8" y2="11"/><line x1="12" y1="17" x2="12" y2="7"/><line x1="16" y1="17" x2="16" y2="13"/></svg>
+              Laudo + Gráficos
+            </button>
+          </div>
+        </div>
+
+        <!-- Coluna Direita: Resultados Calculados de Solo -->
+        <div class="lg:col-span-7 space-y-5">
+          <!-- KPIs de Complexo de Troca -->
+          <div class="card-surface bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-agro-800">Complexo Sortivo &amp; Saturações</h3>
+              <span id="solo-k-cmolc" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">K: 0.00 cmolc/dm³</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3" id="soil-kpis-grid">
+              <!-- Preenchido via JS: SB, t, T, V%, m% -->
+            </div>
+
+            <!-- Barra Visual de Participação na CTC (T) -->
+            <div class="mt-5 pt-4 border-t border-slate-100">
+              <div class="flex flex-wrap justify-between items-center text-xs font-bold mb-1.5">
+                <span class="text-slate-700">Equilíbrio de Bases na CTC Total (T)</span>
+                <span class="text-agro-800">Meta Alta Prod.: Ca 45–55% | Mg 12–18% | K 3,5–5,0%</span>
+              </div>
+              <div id="soil-ctc-bar" class="w-full h-5 rounded-full overflow-hidden flex bg-slate-200 text-[10px] font-bold text-white">
+                <!-- Segmentos via JS -->
+              </div>
+              <div id="soil-ctc-legend" class="flex flex-wrap gap-3 mt-2 text-xs font-semibold text-slate-700">
+                <!-- Legenda via JS -->
+              </div>
+              <div id="soil-cation-ratios" class="grid grid-cols-3 gap-2 mt-3 pt-2.5 border-t border-slate-100 text-center text-xs">
+                <!-- Relações Ca/Mg, Ca/K, Mg/K via JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Interpretação de Disponibilidade (P, K, Ca, Mg, S, Micros) -->
+          <div class="card-surface bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-agro-800 mb-3">Classificação de Disponibilidade no Solo</h3>
+            <div id="soil-interpretation-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <!-- Cards de nutrientes via JS -->
+            </div>
+          </div>
+
+          <!-- Calculadora de Calagem & Gessagem -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Calagem -->
+            <div class="card-surface bg-amber-50/80 rounded-2xl p-5 shadow-sm border border-amber-300">
+              <div class="flex items-center justify-between mb-2">
+                <h4 class="text-sm font-extrabold uppercase tracking-wider text-amber-950">Recomendação de Calagem</h4>
+                <span id="calc-nc-method-badge" class="text-xs font-bold px-2 py-0.5 rounded bg-amber-200 text-amber-950">Método V%</span>
+              </div>
+              <div class="my-2">
+                <span id="calc-nc-value" class="text-3xl font-extrabold text-amber-950">0,00</span>
+                <span class="text-sm font-bold text-amber-900 ml-1">t/ha de calcário</span>
+              </div>
+              <p id="calc-nc-type" class="text-xs font-bold text-amber-900 bg-white/80 p-2.5 rounded-xl border border-amber-200 mt-2">
+                --
+              </p>
+            </div>
+
+            <!-- Gessagem -->
+            <div class="card-surface bg-sky-50/80 rounded-2xl p-5 shadow-sm border border-sky-300">
+              <div class="flex items-center justify-between mb-2">
+                <h4 class="text-sm font-extrabold uppercase tracking-wider text-sky-950">Recomendação de Gessagem</h4>
+                <span id="calc-ng-method-badge" class="text-xs font-bold px-2 py-0.5 rounded bg-sky-200 text-sky-950">Embrapa Argila</span>
+              </div>
+              <div class="my-2">
+                <span id="calc-ng-value" class="text-3xl font-extrabold text-sky-950">0,00</span>
+                <span class="text-sm font-bold text-sky-900 ml-1">t/ha (<span id="calc-ng-kg">0</span> kg/ha)</span>
+              </div>
+              <p id="calc-ng-note" class="text-xs font-bold text-sky-900 bg-white/80 p-2.5 rounded-xl border border-sky-200 mt-2">
+                --
+              </p>
+            </div>
+          </div>
+
+          <!-- Quadro Comparativo de Todos os Métodos de Calagem & Gessagem -->
+          <div class="card-surface bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-agro-800">Comparativo Técnico — Todos os Métodos (Calagem &amp; Gessagem)</h3>
+              <span class="text-[11px] font-semibold text-slate-500">Já corrigido pelo PRNT e Fator de Profundidade</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-900 mb-2">5 Métodos de Calagem (t/ha)</h4>
+                <div id="all-liming-methods-list" class="space-y-1.5 text-xs">
+                  <!-- Preenchido via JS -->
+                </div>
+              </div>
+              <div>
+                <h4 class="text-xs font-extrabold uppercase tracking-wider text-sky-900 mb-2">5 Métodos de Gessagem (t/ha)</h4>
+                <div id="all-gypsum-methods-list" class="space-y-1.5 text-xs">
+                  <!-- Preenchido via JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sugestão de Adubação NPK + S + B + Zn (Alta Produtividade) -->
+          <div class="card-surface bg-emerald-50/80 rounded-2xl p-5 shadow-sm border border-emerald-300">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="text-sm font-extrabold uppercase tracking-wider text-agro-950">Programa Nutricional Anual — Alta Produtividade</h3>
+              <span id="npk-prod-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-agro-700 text-white">Meta: 70 sc/ha</span>
+            </div>
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5 mb-3" id="npk-cards-grid">
+              <!-- Cards N, P2O5, K2O, S, B, Zn via JS -->
+            </div>
+            <p id="npk-management-note" class="text-xs text-agro-950 font-medium bg-white/80 p-3 rounded-xl border border-emerald-200">
+              --
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 3: HISTÓRICO & LAUDOS SALVOS                                      -->
+    <!-- ===================================================================== -->
+    <section id="panel-historico" class="tab-panel hidden space-y-6">
+      <div class="card-surface bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Histórico de Análises por Talhão</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Armazenamento local seguro no dispositivo (funciona 100% sem internet)</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input type="text" id="filter-talhao" oninput="renderHistory()" placeholder="Filtrar por talhão..."
+            class="px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-medium" />
+          <select id="filter-type" onchange="renderHistory()"
+            class="px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold bg-white">
+            <option value="all">Todos os Tipos</option>
+            <option value="foliar">Somente Foliar</option>
+            <option value="solo">Somente Solo</option>
+          </select>
+          <button onclick="exportAllHistoryCSV()" class="px-3 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold transition shadow-xs">
+            Exportar Tudo CSV
+          </button>
+          <button onclick="downloadVisualReport('completo')" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition shadow-xs">
+            Laudo + Gráficos (HTML)
+          </button>
+          <button onclick="exportHistoryJSON()" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-agro-900 border border-emerald-300 text-xs font-bold transition">
+            Backup JSON
+          </button>
+          <label class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold transition cursor-pointer">
+            Restaurar JSON
+            <input type="file" accept=".json" onchange="importHistoryJSON(event)" class="hidden" />
+          </label>
+          <button onclick="confirmClearAllHistory()" class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold transition">
+            Limpar Tudo
+          </button>
+        </div>
+      </div>
+
+      <div id="history-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Cards de Histórico renderizados via JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 mt-8 no-print">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p><strong>AgroNutri Lab</strong> — Ferramenta de apoio à decisão agronômica. Consulte sempre um Engenheiro Agrônomo.</p>
+      <p>Dados salvos localmente no navegador • Compatível com uso Offline</p>
+    </div>
+  </footer>
+
+  <!-- ======================================================================= -->
+  <!-- LÓGICA JAVASCRIPT COMPLETA                                              -->
+  <!-- ======================================================================= -->
+  <script>
+
+    // -------------------------------------------------------------------------
+    // 0. CAMADA DE COMPATIBILIDADE NPK (ANDROID WEBVIEW / APK ENCAPSULADO)
+    // -------------------------------------------------------------------------
+    const NPK_ENV = (() => {
+      const ua = navigator.userAgent || '';
+      const params = new URLSearchParams(window.location.search);
+      const isWebView = /; wv\)/i.test(ua) || /\bVersion\/[\d.]+.*Chrome\/[\d.]+ Mobile/i.test(ua) || window.location.protocol === 'file:' || window.location.protocol === 'content:';
+      const hasBridge = Boolean(window.Android || window.NPKBridge || window.ReactNativeWebView || window.webkit?.messageHandlers?.npk);
+      const forced = params.get('npk') === '1' || params.get('app') === 'npk';
+      return {
+        isNPK: isWebView || hasBridge || forced,
+        hasBridge
+      };
+    })();
+
+    // Armazenamento resiliente (fallback em memória caso WebView bloqueie localStorage em file://)
+    const memoryStorageFallback = {};
+    const safeStorage = {
+      getItem(key) {
+        try {
+          const val = window.localStorage.getItem(key);
+          return val !== null ? val : (memoryStorageFallback[key] ?? null);
+        } catch (e) {
+          return memoryStorageFallback[key] ?? null;
+        }
+      },
+      setItem(key, value) {
+        memoryStorageFallback[key] = String(value);
+        try {
+          window.localStorage.setItem(key, String(value));
+        } catch (e) {
+          // Ignora QuotaExceededError ou SecurityError em WebView restrito
+        }
+        notifyNpkBridge('STORAGE_SYNC', { key, value: String(value) });
+      }
+    };
+
+    // Comunicação bidirecional opcional com o container NPK / App Inventor / Kodular / WebView
+    function notifyNpkBridge(eventType, payload) {
+      const message = JSON.stringify({ app: 'AgroNutriLab', event: eventType, payload, ts: Date.now() });
+      try {
+        if (window.NPKBridge && typeof window.NPKBridge.postMessage === 'function') {
+          window.NPKBridge.postMessage(message);
+        } else if (window.Android && typeof window.Android.postMessage === 'function') {
+          window.Android.postMessage(message);
+        } else if (window.AppInventor && typeof window.AppInventor.setWebViewString === 'function') {
+          window.AppInventor.setWebViewString(message);
+        } else if (window.ReactNativeWebView && typeof window.ReactNativeWebView.postMessage === 'function') {
+          window.ReactNativeWebView.postMessage(message);
+        } else if (window.webkit?.messageHandlers?.npk) {
+          window.webkit.messageHandlers.npk.postMessage(message);
+        }
+      } catch (e) {
+        // Bridge não presente no ambiente atual
+      }
+    }
+
+    // API Global exposta para o container NPK injetar/ler dados ou alternar abas
+    window.AgroNutriNPK = {
+      getState: () => ({
+        profile: getSelectedProfileKey(),
+        foliar: getFoliarInputs(),
+        solo: getSoilInputs(),
+        history: getHistory()
+      }),
+      importBackup: (jsonString) => {
+        try {
+          const parsed = typeof jsonString === 'string' ? JSON.parse(jsonString) : jsonString;
+          if (Array.isArray(parsed)) {
+            setHistory(parsed);
+            renderHistory();
+            showToast('Histórico sincronizado via NPK!');
+            return true;
+          }
+        } catch (e) {}
+        return false;
+      },
+      switchTab: (tab) => switchTab(tab),
+      toggleSunMode: () => toggleSunMode()
+    };
+
+    function openNpkExportModal(title, subtitle, content) {
+      document.getElementById('npk-modal-title').textContent = title;
+      document.getElementById('npk-modal-subtitle').textContent = subtitle;
+      document.getElementById('npk-modal-content').value = content;
+      const modal = document.getElementById('npk-export-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeNpkExportModal() {
+      const modal = document.getElementById('npk-export-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyNpkModalContent() {
+      const content = document.getElementById('npk-modal-content').value;
+      copyTextToClipboard(content);
+    }
+
+    async function shareNpkModalContent() {
+      const content = document.getElementById('npk-modal-content').value;
+      const title = document.getElementById('npk-modal-title').textContent;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title, text: content });
+          return;
+        } catch (e) {}
+      }
+      copyTextToClipboard(content);
+    }
+
+    function safePrintOrReport() {
+      const activeFoliar = !document.getElementById('panel-foliar').classList.contains('hidden');
+      const reportText = activeFoliar
+        ? buildFoliarWhatsAppText(getFoliarInputs())
+        : buildSoilWhatsAppText(getSoilInputs(), recalculateSoil());
+
+      if (NPK_ENV.isNPK) {
+        openNpkExportModal(
+          activeFoliar ? 'Laudo Técnico Foliar (NPK)' : 'Laudo Técnico de Solo (NPK)',
+          'No APK/WebView, use Compartilhar ou Copiar para enviar ou salvar o laudo',
+          reportText
+        );
+        return;
+      }
+      try {
+        window.print();
+      } catch (e) {
+        openNpkExportModal('Laudo Técnico', 'Copie ou compartilhe o laudo abaixo', reportText);
+      }
+    }
+
+    let lastExportPayload = { content: '', mimeType: 'text/plain', filename: 'export.txt' };
+
+    function forceDirectDownload(content, mimeType, filename) {
+      try {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        return true;
+      } catch (e) {
+        try {
+          const encoded = 'data:' + mimeType + ',' + encodeURIComponent(content);
+          const a = document.createElement('a');
+          a.href = encoded;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          return true;
+        } catch (e2) {
+          return false;
+        }
+      }
+    }
+
+    function retryDownloadFromModal() {
+      const ok = forceDirectDownload(lastExportPayload.content, lastExportPayload.mimeType, lastExportPayload.filename);
+      if (ok) {
+        showToast(`Download iniciado: ${lastExportPayload.filename}`);
+      } else {
+        showToast('Use "Compartilhar" ou "Copiar" neste dispositivo.', 'warning');
+      }
+    }
+
+    function triggerDownloadOrFallback(content, mimeType, filename, modalTitle) {
+      lastExportPayload = { content, mimeType, filename };
+      notifyNpkBridge('EXPORT_FILE', { filename, mimeType, content });
+      const downloaded = forceDirectDownload(content, mimeType, filename);
+      if (NPK_ENV.isNPK) {
+        openNpkExportModal(
+          modalTitle || `Exportar ${filename}`,
+          `Arquivo: ${filename} • Baixe, compartilhe ou copie abaixo`,
+          content
+        );
+        return;
+      }
+      if (downloaded) {
+        showToast(`Arquivo "${filename}" baixado com sucesso!`);
+      } else {
+        openNpkExportModal(modalTitle || filename, 'Seu navegador bloqueou o download direto. Copie o conteúdo:', content);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 1. UTILITÁRIOS DE UI (TOAST, MODAL DE CONFIRMAÇÃO, CLIPBOARD, MODO SOL)
+    // -------------------------------------------------------------------------
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-agro-900 text-white border-emerald-400',
+        warning: 'bg-amber-600 text-white border-amber-300',
+        error: 'bg-red-700 text-white border-red-300'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-semibold transition-all duration-300 ${colors[type] || colors.success}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(6px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    let confirmCallback = null;
+    function showConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onConfirm;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    document.getElementById('confirm-cancel').addEventListener('click', () => {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      confirmCallback = null;
+    });
+
+    document.getElementById('confirm-ok').addEventListener('click', () => {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      if (typeof confirmCallback === 'function') confirmCallback();
+      confirmCallback = null;
+    });
+
+    function copyTextToClipboard(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('Conteúdo copiado para a área de transferência!');
+        }).catch(() => fallbackCopyText(text));
+      } else {
+        fallbackCopyText(text);
+      }
+    }
+
+    function fallbackCopyText(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Conteúdo copiado! Pronto para colar.');
+      } catch (err) {
+        openNpkExportModal('Copiar Manualmente', 'Selecione e copie o texto abaixo:', text);
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function toggleSunMode() {
+      document.body.classList.toggle('sun-mode');
+      const isSun = document.body.classList.contains('sun-mode');
+      document.getElementById('sun-label').textContent = isSun ? 'Modo Normal' : 'Modo Sol';
+      safeStorage.setItem('agronutri_sun_mode', isSun ? '1' : '0');
+      showToast(isSun ? 'Modo Sol (Alto Contraste) ativado!' : 'Modo Visual Padrão restaurado.');
+    }
+
+    function downloadSelfHTML() {
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      triggerDownloadOrFallback(htmlContent, 'text/html;charset=utf-8', 'AgroNutri_Lab_Alta_Produtividade.html', 'Código HTML Offline');
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. NAVEGAÇÃO ENTRE ABAS
+    // -------------------------------------------------------------------------
+    function switchTab(tabName) {
+      const tabs = ['foliar', 'solo', 'historico'];
+      tabs.forEach(t => {
+        const panel = document.getElementById(`panel-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tabName) {
+          panel.classList.remove('hidden');
+          btn.classList.add('tab-active', 'bg-white', 'text-agro-950', 'shadow');
+          btn.classList.remove('text-emerald-100', 'hover:bg-white/10');
+        } else {
+          panel.classList.add('hidden');
+          btn.classList.remove('tab-active', 'bg-white', 'text-agro-950', 'shadow');
+          btn.classList.add('text-emerald-100', 'hover:bg-white/10');
+        }
+      });
+      if (tabName === 'historico') renderHistory();
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. TABELAS DE REFERÊNCIA FOLIAR — ALTA PRODUTIVIDADE
+    // -------------------------------------------------------------------------
+    const FOLIAR_STANDARDS = {
+      cafe_alta: {
+        name: 'Café Arábica — Alta Produtividade (55–75+ sc/ha)',
+        exampleLabel: 'Carregar Exemplo (Café Alta Carga)',
+        soilExampleLabel: 'Carregar Exemplo Solo (Alta Carga)',
+        defaultProd: 65,
+        defaultV2: 65,
+        nkIdeal: { min: 1.15, max: 1.45, text: '1,15 a 1,45' },
+        nutrients: {
+          N:  { label: 'Nitrogênio (N)', unit: 'g/kg', low: 28.0, min: 30.0, max: 35.0, high: 38.0 },
+          P:  { label: 'Fósforo (P)',    unit: 'g/kg', low: 1.4,  min: 1.6,  max: 2.2,  high: 2.6 },
+          K:  { label: 'Potássio (K)',   unit: 'g/kg', low: 20.0, min: 22.0, max: 27.0, high: 30.0 },
+          Ca: { label: 'Cálcio (Ca)',    unit: 'g/kg', low: 10.5, min: 12.0, max: 16.0, high: 19.0 },
+          Mg: { label: 'Magnésio (Mg)',  unit: 'g/kg', low: 3.0,  min: 3.5,  max: 5.0,  high: 6.0 },
+          S:  { label: 'Enxofre (S)',    unit: 'g/kg', low: 1.6,  min: 1.8,  max: 2.5,  high: 3.0 },
+          B:  { label: 'Boro (B)',       unit: 'mg/kg', low: 45,  min: 50,   max: 80,   high: 100 },
+          Zn: { label: 'Zinco (Zn)',     unit: 'mg/kg', low: 12,  min: 15,   max: 25,   high: 35 },
+          Fe: { label: 'Ferro (Fe)',     unit: 'mg/kg', low: 60,  min: 70,   max: 150,  high: 220 },
+          Mn: { label: 'Manganês (Mn)',  unit: 'mg/kg', low: 45,  min: 50,   max: 120,  high: 180 },
+          Cu: { label: 'Cobre (Cu)',     unit: 'mg/kg', low: 8,   min: 10,   max: 20,   high: 35 }
+        }
+      },
+      cafe_super: {
+        name: 'Café Arábica — Super Alta Produtividade Irrigado (>75 sc/ha)',
+        exampleLabel: 'Carregar Exemplo (Super Alta Irrigado)',
+        soilExampleLabel: 'Carregar Exemplo Solo (Super Alta)',
+        defaultProd: 85,
+        defaultV2: 70,
+        nkIdeal: { min: 1.15, max: 1.45, text: '1,15 a 1,45' },
+        nutrients: {
+          N:  { label: 'Nitrogênio (N)', unit: 'g/kg', low: 30.0, min: 32.0, max: 36.5, high: 40.0 },
+          P:  { label: 'Fósforo (P)',    unit: 'g/kg', low: 1.6,  min: 1.8,  max: 2.4,  high: 2.8 },
+          K:  { label: 'Potássio (K)',   unit: 'g/kg', low: 21.5, min: 23.5, max: 28.5, high: 32.0 },
+          Ca: { label: 'Cálcio (Ca)',    unit: 'g/kg', low: 11.5, min: 13.0, max: 17.0, high: 20.0 },
+          Mg: { label: 'Magnésio (Mg)',  unit: 'g/kg', low: 3.3,  min: 3.8,  max: 5.2,  high: 6.2 },
+          S:  { label: 'Enxofre (S)',    unit: 'g/kg', low: 1.8,  min: 2.0,  max: 2.7,  high: 3.2 },
+          B:  { label: 'Boro (B)',       unit: 'mg/kg', low: 50,  min: 60,   max: 85,   high: 110 },
+          Zn: { label: 'Zinco (Zn)',     unit: 'mg/kg', low: 15,  min: 18,   max: 28,   high: 38 },
+          Fe: { label: 'Ferro (Fe)',     unit: 'mg/kg', low: 65,  min: 75,   max: 155,  high: 225 },
+          Mn: { label: 'Manganês (Mn)',  unit: 'mg/kg', low: 50,  min: 55,   max: 125,  high: 185 },
+          Cu: { label: 'Cobre (Cu)',     unit: 'mg/kg', low: 10,  min: 12,   max: 22,   high: 36 }
+        }
+      },
+      cafe_baixa: {
+        name: 'Café Arábica — Baixa Carga / Ano de Pousio (<35 sc/ha)',
+        exampleLabel: 'Carregar Exemplo (Café Baixa Carga)',
+        soilExampleLabel: 'Carregar Exemplo Solo (Baixa Carga)',
+        defaultProd: 25,
+        defaultV2: 60,
+        nkIdeal: { min: 1.30, max: 1.60, text: '1,30 a 1,60' },
+        nutrients: {
+          N:  { label: 'Nitrogênio (N)', unit: 'g/kg', low: 25.0, min: 27.0, max: 31.0, high: 32.0 },
+          P:  { label: 'Fósforo (P)',    unit: 'g/kg', low: 1.1,  min: 1.3,  max: 1.8,  high: 2.2 },
+          K:  { label: 'Potássio (K)',   unit: 'g/kg', low: 16.0, min: 18.0, max: 22.0, high: 25.0 },
+          Ca: { label: 'Cálcio (Ca)',    unit: 'g/kg', low: 9.5,  min: 11.0, max: 15.0, high: 18.0 },
+          Mg: { label: 'Magnésio (Mg)',  unit: 'g/kg', low: 2.8,  min: 3.2,  max: 4.5,  high: 5.5 },
+          S:  { label: 'Enxofre (S)',    unit: 'g/kg', low: 1.3,  min: 1.5,  max: 2.1,  high: 2.6 },
+          B:  { label: 'Boro (B)',       unit: 'mg/kg', low: 42,  min: 50,   max: 75,   high: 95 },
+          Zn: { label: 'Zinco (Zn)',     unit: 'mg/kg', low: 10,  min: 12,   max: 22,   high: 32 },
+          Fe: { label: 'Ferro (Fe)',     unit: 'mg/kg', low: 60,  min: 70,   max: 180,  high: 250 },
+          Mn: { label: 'Manganês (Mn)',  unit: 'mg/kg', low: 45,  min: 50,   max: 150,  high: 210 },
+          Cu: { label: 'Cobre (Cu)',     unit: 'mg/kg', low: 8,   min: 10,   max: 22,   high: 35 }
+        }
+      },
+      soja_alta: {
+        name: 'Soja — Alta Produtividade (85–110+ sc/ha)',
+        exampleLabel: 'Carregar Exemplo (Soja Alta Prod.)',
+        soilExampleLabel: 'Carregar Exemplo Solo (Soja)',
+        defaultProd: 95,
+        defaultV2: 65,
+        nkIdeal: { min: 2.00, max: 2.60, text: '2,00 a 2,60' },
+        nutrients: {
+          N:  { label: 'Nitrogênio (N)', unit: 'g/kg', low: 46.0, min: 50.0, max: 58.0, high: 63.0 },
+          P:  { label: 'Fósforo (P)',    unit: 'g/kg', low: 2.8,  min: 3.2,  max: 5.2,  high: 6.2 },
+          K:  { label: 'Potássio (K)',   unit: 'g/kg', low: 18.5, min: 20.5, max: 26.5, high: 30.0 },
+          Ca: { label: 'Cálcio (Ca)',    unit: 'g/kg', low: 5.0,  min: 6.0,  max: 18.0, high: 22.0 },
+          Mg: { label: 'Magnésio (Mg)',  unit: 'g/kg', low: 3.2,  min: 3.8,  max: 9.0,  high: 11.5 },
+          S:  { label: 'Enxofre (S)',    unit: 'g/kg', low: 2.3,  min: 2.6,  max: 4.2,  high: 5.2 },
+          B:  { label: 'Boro (B)',       unit: 'mg/kg', low: 25,  min: 30,   max: 60,   high: 75 },
+          Zn: { label: 'Zinco (Zn)',     unit: 'mg/kg', low: 22,  min: 26,   max: 55,   high: 75 },
+          Fe: { label: 'Ferro (Fe)',     unit: 'mg/kg', low: 55,  min: 65,   max: 300,  high: 380 },
+          Mn: { label: 'Manganês (Mn)',  unit: 'mg/kg', low: 25,  min: 30,   max: 100,  high: 150 },
+          Cu: { label: 'Cobre (Cu)',     unit: 'mg/kg', low: 7,   min: 9,    max: 16,   high: 25 }
+        }
+      },
+      milho_alta: {
+        name: 'Milho — Alta Produtividade (220–280+ sc/ha)',
+        exampleLabel: 'Carregar Exemplo (Milho Alta Prod.)',
+        soilExampleLabel: 'Carregar Exemplo Solo (Milho)',
+        defaultProd: 240,
+        defaultV2: 65,
+        nkIdeal: { min: 1.25, max: 1.65, text: '1,25 a 1,65' },
+        nutrients: {
+          N:  { label: 'Nitrogênio (N)', unit: 'g/kg', low: 28.0, min: 30.5, max: 35.5, high: 39.0 },
+          P:  { label: 'Fósforo (P)',    unit: 'g/kg', low: 2.2,  min: 2.6,  max: 4.2,  high: 5.2 },
+          K:  { label: 'Potássio (K)',   unit: 'g/kg', low: 18.0, min: 20.0, max: 25.0, high: 28.5 },
+          Ca: { label: 'Cálcio (Ca)',    unit: 'g/kg', low: 3.0,  min: 3.8,  max: 9.5,  high: 12.0 },
+          Mg: { label: 'Magnésio (Mg)',  unit: 'g/kg', low: 2.5,  min: 3.0,  max: 4.5,  high: 6.0 },
+          S:  { label: 'Enxofre (S)',    unit: 'g/kg', low: 1.6,  min: 1.9,  max: 3.2,  high: 4.2 },
+          B:  { label: 'Boro (B)',       unit: 'mg/kg', low: 12,  min: 15,   max: 28,   high: 38 },
+          Zn: { label: 'Zinco (Zn)',     unit: 'mg/kg', low: 18,  min: 22,   max: 55,   high: 75 },
+          Fe: { label: 'Ferro (Fe)',     unit: 'mg/kg', low: 50,  min: 60,   max: 240,  high: 330 },
+          Mn: { label: 'Manganês (Mn)',  unit: 'mg/kg', low: 25,  min: 30,   max: 140,  high: 200 },
+          Cu: { label: 'Cobre (Cu)',     unit: 'mg/kg', low: 7,   min: 9,    max: 22,   high: 32 }
+        }
+      }
+    };
+
+    function getSelectedProfileKey() {
+      return document.getElementById('global-crop-profile').value || 'cafe_alta';
+    }
+
+    function updateProfileLabels(profile) {
+      const isLowLoad = getSelectedProfileKey() === 'cafe_baixa';
+      document.getElementById('foliar-ref-subtitle').textContent = isLowLoad
+        ? `Referência Calibrada: ${profile.name} • Foco em Formação de Ramos Plagiotrópicos & Gemas Florais`
+        : `Referência Calibrada: ${profile.name} • Faixas de Alta Performance`;
+      const folBtn = document.getElementById('btn-foliar-example-label');
+      if (folBtn) folBtn.textContent = profile.exampleLabel;
+      const soilBtn = document.getElementById('btn-soil-example-label');
+      if (soilBtn) soilBtn.textContent = profile.soilExampleLabel;
+    }
+
+    function onGlobalProfileChange() {
+      const key = getSelectedProfileKey();
+      const profile = FOLIAR_STANDARDS[key];
+      document.getElementById('fol-prod').value = profile.defaultProd;
+      document.getElementById('solo-prod').value = profile.defaultProd;
+      document.getElementById('solo-V2').value = profile.defaultV2;
+      updateProfileLabels(profile);
+
+      Object.keys(profile.nutrients).forEach(k => {
+        const n = profile.nutrients[k];
+        const el = document.getElementById(`fol-${k}`);
+        if (el) el.placeholder = `${n.min} - ${n.max}`;
+      });
+
+      recalculateFoliar();
+      recalculateSoil();
+      showToast(`Perfil alterado para: ${profile.name}`);
+    }
+
+    function classifyFoliarNutrient(val, std, estadio) {
+      let min = std.min;
+      let max = std.max;
+      let low = std.low;
+      let high = std.high;
+
+      if (estadio === 'granacao') {
+        min = +(min * 0.96).toFixed(2);
+        low = +(low * 0.96).toFixed(2);
+      }
+
+      if (val === null || isNaN(val) || val <= 0) {
+        return { status: 'Sem dado', badgeClass: 'bg-slate-100 text-slate-500', barColor: '#94a3b8', pct: 0, min, max };
+      }
+
+      const mid = (min + max) / 2;
+      const pct = Math.min(150, Math.round((val / mid) * 100));
+
+      if (val < low) {
+        return { status: 'Deficiente', badgeClass: 'bg-red-100 text-red-900 border border-red-300', barColor: '#dc2626', pct, min, max };
+      }
+      if (val < min) {
+        return { status: 'Baixo / Atenção', badgeClass: 'bg-amber-100 text-amber-900 border border-amber-300', barColor: '#f59e0b', pct, min, max };
+      }
+      if (val <= max) {
+        return { status: 'Ideal Alta Prod.', badgeClass: 'bg-emerald-100 text-emerald-900 border border-emerald-300', barColor: '#059669', pct, min, max };
+      }
+      if (val <= high) {
+        return { status: 'Alto', badgeClass: 'bg-purple-100 text-purple-900 border border-purple-300', barColor: '#7c3aed', pct, min, max };
+      }
+      return { status: 'Excesso / Toxidez', badgeClass: 'bg-fuchsia-100 text-fuchsia-950 border border-fuchsia-300', barColor: '#c026d3', pct, min, max };
+    }
+
+    function getFoliarInputs() {
+      const keys = ['N', 'P', 'K', 'Ca', 'Mg', 'S', 'B', 'Zn', 'Fe', 'Mn', 'Cu'];
+      const values = {};
+      keys.forEach(k => {
+        const raw = parseFloat(document.getElementById(`fol-${k}`).value);
+        values[k] = isNaN(raw) ? null : raw;
+      });
+      return {
+        talhao: document.getElementById('fol-talhao').value.trim() || 'Talhão Sem Nome',
+        cultivar: document.getElementById('fol-cultivar').value.trim() || 'Não informada',
+        data: document.getElementById('fol-data').value || new Date().toISOString().split('T')[0],
+        cultura: getSelectedProfileKey(),
+        estadio: document.getElementById('fol-estadio').value,
+        prod: parseFloat(document.getElementById('fol-prod').value) || 65,
+        values
+      };
+    }
+
+    function recalculateFoliar() {
+      const data = getFoliarInputs();
+      const stdGroup = FOLIAR_STANDARDS[data.cultura] || FOLIAR_STANDARDS.cafe_alta;
+      const keys = ['N', 'P', 'K', 'Ca', 'Mg', 'S', 'B', 'Zn', 'Fe', 'Mn', 'Cu'];
+
+      const tbody = document.getElementById('foliar-table-body');
+      tbody.innerHTML = '';
+
+      let svgBarsHTML = `<div class="space-y-2">`;
+      const classifications = {};
+
+      keys.forEach(k => {
+        const val = data.values[k];
+        const std = stdGroup.nutrients[k];
+        const res = classifyFoliarNutrient(val, std, data.estadio);
+        classifications[k] = res;
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/80 transition';
+        tr.innerHTML = `
+          <td class="py-2.5 px-2 font-bold text-slate-800">${std.label}</td>
+          <td class="py-2.5 px-2 font-extrabold text-slate-900">${val !== null ? val + ' ' + std.unit : '--'}</td>
+          <td class="py-2.5 px-2 text-xs text-slate-600 font-semibold">${res.min} – ${res.max} ${std.unit}</td>
+          <td class="py-2.5 px-2">
+            <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold ${res.badgeClass}">${res.status}</span>
+          </td>
+        `;
+        tbody.appendChild(tr);
+
+        const widthPct = Math.min(100, Math.round((res.pct / 150) * 100));
+        svgBarsHTML += `
+          <div style="display:flex;align-items:center;gap:8px;height:22px;" class="text-xs">
+            <span style="width:28px;flex-shrink:0;" class="font-extrabold text-slate-800">${k}</span>
+            <div style="flex:1;height:14px;position:relative;overflow:hidden;" class="suf-track bg-slate-100 rounded-full border border-slate-300">
+              <div style="position:absolute;top:0;bottom:0;left:56.6%;width:20%;background-color:rgba(16,185,129,0.22);border-left:1px dashed #059669;border-right:1px dashed #059669;"></div>
+              <div class="suf-fill" style="height:100%;width:${widthPct}%;background-color:${res.barColor};border-radius:9999px;"></div>
+            </div>
+            <span style="width:44px;text-align:right;flex-shrink:0;" class="font-bold text-slate-800">${val !== null ? res.pct + '%' : '--'}</span>
+          </div>
+        `;
+      });
+      svgBarsHTML += `</div>`;
+      document.getElementById('foliar-chart-container').innerHTML = svgBarsHTML;
+
+      const v = data.values;
+      const nkRef = stdGroup.nkIdeal || { min: 1.15, max: 1.45, text: '1,15 a 1,45' };
+      const ratios = [
+        { name: 'Relação N / K',  val: (v.N && v.K) ? (v.N / v.K) : null, idealText: nkRef.text, min: nkRef.min, max: nkRef.max },
+        { name: 'Relação N / S',  val: (v.N && v.S) ? (v.N / v.S) : null, idealText: '13,0 a 16,0', min: 13.0, max: 16.0 },
+        { name: 'Relação K / Mg', val: (v.K && v.Mg) ? (v.K / v.Mg) : null, idealText: '4,5 a 6,5', min: 4.5, max: 6.5 },
+        { name: 'Relação Ca / Mg', val: (v.Ca && v.Mg) ? (v.Ca / v.Mg) : null, idealText: '2,5 a 4,0', min: 2.5, max: 4.0 },
+        { name: 'Relação Fe / Mn', val: (v.Fe && v.Mn) ? (v.Fe / v.Mn) : null, idealText: '1,0 a 2,0', min: 1.0, max: 2.0 },
+        { name: 'Relação P / Zn', val: (v.P && v.Zn) ? ((v.P * 1000) / v.Zn) : null, idealText: '70 a 120', min: 70, max: 120 }
+      ];
+
+      const ratiosGrid = document.getElementById('foliar-ratios-grid');
+      ratiosGrid.innerHTML = '';
+      ratios.forEach(r => {
+        let statusColor = 'border-slate-200 bg-slate-50 text-slate-800';
+        let statusTag = 'Aguardando';
+        if (r.val !== null && isFinite(r.val)) {
+          if (r.val >= r.min && r.val <= r.max) {
+            statusColor = 'border-emerald-300 bg-emerald-50/70 text-emerald-950';
+            statusTag = 'Equilibrada';
+          } else if (r.val > r.max) {
+            statusColor = 'border-amber-300 bg-amber-50 text-amber-950';
+            statusTag = 'Alta (Risco)';
+          } else {
+            statusColor = 'border-sky-300 bg-sky-50 text-sky-950';
+            statusTag = 'Baixa';
+          }
+        }
+        ratiosGrid.innerHTML += `
+          <div class="p-3 rounded-xl border ${statusColor}">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold">${r.name}</span>
+              <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-white/80">${statusTag}</span>
+            </div>
+            <div class="text-lg font-extrabold mt-1">${r.val !== null ? r.val.toFixed(2) : '--'}</div>
+            <div class="text-[11px] opacity-80 mt-0.5">Alta Prod.: ${r.idealText}</div>
+          </div>
+        `;
+      });
+
+      const diagList = document.getElementById('foliar-diagnostics-list');
+      const diagnostics = [];
+
+      const lowNutrients = keys.filter(k => classifications[k].status === 'Deficiente' || classifications[k].status === 'Baixo / Atenção');
+      const highNutrients = keys.filter(k => classifications[k].status === 'Alto' || classifications[k].status === 'Excesso / Toxidez');
+      const isLowLoad = data.cultura === 'cafe_baixa';
+
+      if (lowNutrients.length === 0 && highNutrients.length === 0 && v.N !== null) {
+        diagnostics.push(isLowLoad
+          ? `✅ <strong>Manejo Bienal / Baixa Carga Equilibrado:</strong> Todos os nutrientes estão ajustados para ${stdGroup.name} (safra pendente ${data.prod} sc/ha), favorecendo o crescimento de ramos plagiotrópicos novos, acúmulo de reservas e diferenciação de gemas florais sem auto-sombreamento.`
+          : `✅ <strong>Nutrição de Alta Performance Equilibrada:</strong> Todos os nutrientes atendem aos patamares exigidos para ${stdGroup.name} (meta ${data.prod} sc/ha). Manter parcelamento de cobertura/fertirrigação e monitoramento na granação.`);
+      } else {
+        if (isLowLoad && v.N !== null && v.N > 32.0) {
+          diagnostics.push(`🌿 <strong>Alerta de Excesso Vegetativo em Ano de Baixa Carga (N = ${v.N} g/kg &gt; 32,0 g/kg):</strong> Nitrogênio excessivo com baixa carga pendente provoca alongamento de entrenós ("estiolamento"), auto-sombreamento da saia, abortamento de gemas florais e maior incidência de <em>Phoma</em> e Ferrugem, além de desperdício financeiro. Reduzir ou suspender coberturas nitrogenadas tardias.`);
+        }
+        if (isLowLoad) {
+          diagnostics.push(`🌱 <strong>Estratégia Bienal (Construção da Próxima Safra Alta):</strong> Em ano de pousio (${data.prod} sc/ha), priorize o alongamento de nós produtivos e a reserva de <strong>Boro (50–75 mg/kg)</strong> e <strong>Zinco (12–22 mg/kg)</strong> via foliar no verão/outono para assegurar indução floral vigorosa na safra seguinte.`);
+        }
+        if (lowNutrients.length > 0) {
+          diagnostics.push(isLowLoad
+            ? `⚠️ <strong>Nutrientes Abaixo da Faixa de Formação (${lowNutrients.join(', ')}):</strong> Mesmo em ano de baixa carga (${data.prod} sc/ha), deficiências limitam a emissão de pares de folhas e nós produtivos que sustentarão a colheita cheia do próximo ano.`
+            : `⚠️ <strong>Fatores Limitantes de Teto Produtivo (${lowNutrients.join(', ')}):</strong> Em lavouras de alta carga (${data.prod} sc/ha), níveis abaixo da faixa ideal comprometem diretamente a granação, o peso de peneira e a formação de ramos produtivos para a safra seguinte.`);
+        }
+        if (!isLowLoad && v.N && v.K && (v.N / v.K) > nkRef.max) {
+          diagnostics.push(`🚨 <strong>Alerta de Dieback / Seca de Ponteiros (Relação N/K = ${(v.N / v.K).toFixed(2)} &gt; ${nkRef.max.toFixed(2)}):</strong> Alto dreno de Potássio pelos frutos frente ao Nitrogênio. Risco severo de esgotamento de ramos, chochamento de grãos e maior incidência de Cercosporiose e Ferrugem. Reforçar imediatamente a adubação potássica (KCl ou Sulfato de Potássio) e avaliar aplicação foliar de K.`);
+        }
+        if (isLowLoad && v.N && v.K && (v.N / v.K) > nkRef.max) {
+          diagnostics.push(`🔸 <strong>Relação N/K Elevada para Baixa Carga (${(v.N / v.K).toFixed(2)} &gt; 1,60):</strong> Excesso relativo de N frente ao K no ano de pousio. Evitar novas aplicações de N e manter K₂O de manutenção para resistência estrutural dos ramos.`);
+        }
+        if (v.K && v.Mg && (v.K / v.Mg) > 6.5) {
+          diagnostics.push(`🔸 <strong>Bloqueio de Mg por Excesso Relativo de K (K/Mg = ${(v.K / v.Mg).toFixed(1)}):</strong> Antagonismo catiônico reduzindo atividade fotossintética nas folhas baixeiras. Realizar 2 aplicações foliares de Sulfato de Magnésio (2% a 3%) ou Nitrato de Magnésio e priorizar calcário dolomítico.`);
+        }
+        if ((v.Ca && v.K && (v.Ca / v.K) > 0.85) || (classifications.K && classifications.K.status.includes('Baixo') && v.Ca > 14)) {
+          diagnostics.push(`🔸 <strong>Inibição Competitiva Ca/Mg sobre K:</strong> Níveis elevados de Ca²⁺ e Mg²⁺ podem restringir a absorção radicular de Potássio. Fracionar as doses de K₂O em 4 parcelas ou via fertirrigação.`);
+        }
+        if ((classifications.B && classifications.B.status !== 'Ideal Alta Prod.' && v.B !== null && v.B < stdGroup.nutrients.B.min) ||
+            (classifications.Zn && classifications.Zn.status !== 'Ideal Alta Prod.' && v.Zn !== null && v.Zn < stdGroup.nutrients.Zn.min) ||
+            (classifications.Ca && classifications.Ca.status !== 'Ideal Alta Prod.' && v.Ca !== null && v.Ca < stdGroup.nutrients.Ca.min)) {
+          diagnostics.push(`🌸 <strong>Risco de Queda de Pegamento de Florada / Abortamento (B, Zn ou Ca abaixo da meta):</strong> Boro, Zinco e Cálcio atuam na germinação do grão de pólen e crescimento do tubo polínico. Recomenda-se pulverização foliar pré-florada e pós-florada com Boro + Zinco + Cálcio solúvel.`);
+        }
+        if (v.N && v.S && (v.N / v.S) > 16.0) {
+          diagnostics.push(`🔸 <strong>Relação N/S Elevada (${(v.N / v.S).toFixed(1)} &gt; 16,0):</strong> Nitrogênio em excesso relativo ao Enxofre acumula N-solúvel (aminoácidos livres) na seiva, atraindo pragas e doenças. Incluir Sulfato de Amônio, Superfosfato Simples ou Gesso Agrícola no manejo.`);
+        }
+        if (v.P && v.Zn && ((v.P * 1000) / v.Zn) > 120) {
+          diagnostics.push(`🔸 <strong>Relação P/Zn Alta (${Math.round((v.P * 1000) / v.Zn)} &gt; 120):</strong> Fósforo elevado reduzindo a disponibilidade fisiológica de Zinco. Reforçar Zn via foliar (Sulfato ou Quelato de Zn).`);
+        }
+      }
+
+      if (diagnostics.length === 0) {
+        diagnostics.push('ℹ️ Preencha os teores laboratoriais ao lado ou clique em <strong>"Carregar Exemplo (Café Alta Carga)"</strong> para gerar o diagnóstico de alta produtividade.');
+      }
+
+      diagList.innerHTML = diagnostics.map(d => `<li class="leading-relaxed bg-white/80 p-3 rounded-xl border border-emerald-200/80">${d}</li>`).join('');
+
+      document.getElementById('print-foliar-meta').textContent =
+        `Talhão: ${data.talhao} | Cultivar: ${data.cultivar} | Data: ${data.data} | Perfil: ${stdGroup.name} | Carga Alvo: ${data.prod} sc/ha`;
+    }
+
+    function computeFoliarDiagnosticsPlain(data) {
+      const stdGroup = FOLIAR_STANDARDS[data.cultura] || FOLIAR_STANDARDS.cafe_alta;
+      const keys = ['N', 'P', 'K', 'Ca', 'Mg', 'S', 'B', 'Zn', 'Fe', 'Mn', 'Cu'];
+      const classifications = {};
+      keys.forEach(k => {
+        classifications[k] = classifyFoliarNutrient(data.values[k], stdGroup.nutrients[k], data.estadio);
+      });
+      const v = data.values;
+      const nkRef = stdGroup.nkIdeal || { min: 1.15, max: 1.45 };
+      const lowNutrients = keys.filter(k => classifications[k].status === 'Deficiente' || classifications[k].status === 'Baixo / Atenção');
+      const highNutrients = keys.filter(k => classifications[k].status === 'Alto' || classifications[k].status === 'Excesso / Toxidez');
+      const isLowLoad = data.cultura === 'cafe_baixa';
+      const notes = [];
+
+      if (lowNutrients.length === 0 && highNutrients.length === 0 && v.N !== null) {
+        notes.push(isLowLoad
+          ? `Manejo Bienal / Baixa Carga Equilibrado: Todos os nutrientes estão ajustados para ${stdGroup.name} (safra pendente ${data.prod} sc/ha), favorecendo o crescimento de ramos plagiotrópicos novos, acúmulo de reservas e diferenciação de gemas florais.`
+          : `Nutrição de Alta Performance Equilibrada: Todos os nutrientes atendem aos patamares exigidos para ${stdGroup.name} (meta ${data.prod} sc/ha). Manter parcelamento de cobertura/fertirrigação e monitoramento na granação.`);
+      } else {
+        if (isLowLoad && v.N !== null && v.N > 32.0) {
+          notes.push(`Alerta de Excesso Vegetativo em Baixa Carga (N = ${v.N} g/kg > 32,0 g/kg): Risco de estiolamento, auto-sombreamento, abortamento de gemas e Phoma/Ferrugem. Reduzir ou suspender coberturas nitrogenadas tardias.`);
+        }
+        if (isLowLoad) {
+          notes.push(`Estratégia Bienal: Priorizar alongamento de nós produtivos e reserva de Boro (50-75 mg/kg) e Zinco (12-22 mg/kg) via foliar no verão/outono para indução floral.`);
+        }
+        if (lowNutrients.length > 0) {
+          notes.push(isLowLoad
+            ? `Nutrientes Abaixo da Faixa de Formação (${lowNutrients.join(', ')}): Limitam a emissão de pares de folhas e nós produtivos para a safra cheia seguinte.`
+            : `Fatores Limitantes de Teto Produtivo (${lowNutrients.join(', ')}): Comprometem granação, peso de peneira e formação de ramos produtivos.`);
+        }
+        if (!isLowLoad && v.N && v.K && (v.N / v.K) > nkRef.max) {
+          notes.push(`Alerta de Dieback / Seca de Ponteiros (N/K = ${(v.N / v.K).toFixed(2)} > ${nkRef.max.toFixed(2)}): Alto dreno de K pelos frutos. Reforçar adubação potássica e avaliar aplicação foliar de K.`);
+        }
+        if (isLowLoad && v.N && v.K && (v.N / v.K) > nkRef.max) {
+          notes.push(`Relação N/K Elevada para Baixa Carga (${(v.N / v.K).toFixed(2)} > 1,60): Evitar novas aplicações de N e manter K2O de manutenção.`);
+        }
+        if (v.K && v.Mg && (v.K / v.Mg) > 6.5) {
+          notes.push(`Bloqueio de Mg por K (K/Mg = ${(v.K / v.Mg).toFixed(1)}): Realizar 2 aplicações foliares de Sulfato de Magnésio (2% a 3%) ou Nitrato de Magnésio e priorizar calcário dolomítico.`);
+        }
+        if ((v.Ca && v.K && (v.Ca / v.K) > 0.85) || (classifications.K && classifications.K.status.includes('Baixo') && v.Ca > 14)) {
+          notes.push(`Inibição Competitiva Ca/Mg sobre K: Fracionar doses de K2O em 4 parcelas ou via fertirrigação.`);
+        }
+        if ((classifications.B && v.B !== null && v.B < stdGroup.nutrients.B.min) ||
+            (classifications.Zn && v.Zn !== null && v.Zn < stdGroup.nutrients.Zn.min) ||
+            (classifications.Ca && v.Ca !== null && v.Ca < stdGroup.nutrients.Ca.min)) {
+          notes.push(`Risco de Queda de Pegamento de Florada (B, Zn ou Ca abaixo da meta): Pulverização foliar pré e pós-florada com Boro + Zinco + Cálcio solúvel.`);
+        }
+        if (v.N && v.S && (v.N / v.S) > 16.0) {
+          notes.push(`Relação N/S Elevada (${(v.N / v.S).toFixed(1)} > 16,0): Incluir Sulfato de Amônio, Superfosfato Simples ou Gesso Agrícola no manejo.`);
+        }
+        if (v.P && v.Zn && ((v.P * 1000) / v.Zn) > 120) {
+          notes.push(`Relação P/Zn Alta (${Math.round((v.P * 1000) / v.Zn)} > 120): Reforçar Zn via foliar (Sulfato ou Quelato de Zn).`);
+        }
+      }
+      return notes.length > 0 ? notes.join(' | ') : 'Sem dados suficientes para parecer técnico.';
+    }
+
+    function loadFoliarExample() {
+      const profileKey = getSelectedProfileKey();
+      const std = FOLIAR_STANDARDS[profileKey] || FOLIAR_STANDARDS.cafe_alta;
+      const examples = {
+        cafe_alta:  { talhao: 'Talhão 04 - Pivô Alta Carga', cultivar: 'Arara / Catuaí 144', estadio: 'chumbinho', prod: 68, N: 31.5, P: 1.75, K: 19.2, Ca: 13.8, Mg: 3.1, S: 1.95, B: 44, Zn: 13.5, Fe: 115, Mn: 82, Cu: 14 },
+        cafe_super: { talhao: 'Talhão 01 - Fertirrigado Super', cultivar: 'Arara', estadio: 'granacao', prod: 88, N: 34.0, P: 1.95, K: 24.5, Ca: 14.5, Mg: 4.1, S: 2.2, B: 64, Zn: 20, Fe: 120, Mn: 88, Cu: 16 },
+        cafe_baixa: { talhao: 'Talhão 07 - Sequeiro Ano Pousio', cultivar: 'Catuaí Vermelho 144', estadio: 'chumbinho', prod: 24, N: 33.2, P: 1.45, K: 18.8, Ca: 12.6, Mg: 3.4, S: 1.65, B: 43, Zn: 11.5, Fe: 110, Mn: 78, Cu: 13 },
+        soja_alta:  { talhao: 'Talhão 08 - Pivô Soja 100+', cultivar: 'Intacta 2 Xtend', estadio: 'pre_florada', prod: 96, N: 53.0, P: 3.8, K: 22.5, Ca: 11.0, Mg: 4.6, S: 3.1, B: 42, Zn: 34, Fe: 140, Mn: 58, Cu: 12 },
+        milho_alta: { talhao: 'Talhão 03 - Milho Irrigado', cultivar: 'Híbrido Simples Alta Resp.', estadio: 'pre_florada', prod: 245, N: 33.0, P: 3.1, K: 21.8, Ca: 5.4, Mg: 3.4, S: 2.3, B: 19, Zn: 28, Fe: 135, Mn: 65, Cu: 13 }
+      };
+      const ex = examples[profileKey] || examples.cafe_alta;
+      document.getElementById('fol-talhao').value = ex.talhao;
+      document.getElementById('fol-cultivar').value = ex.cultivar;
+      document.getElementById('fol-estadio').value = ex.estadio;
+      document.getElementById('fol-prod').value = ex.prod;
+      ['N', 'P', 'K', 'Ca', 'Mg', 'S', 'B', 'Zn', 'Fe', 'Mn', 'Cu'].forEach(k => {
+        document.getElementById(`fol-${k}`).value = ex[k];
+      });
+      recalculateFoliar();
+      showToast(`Exemplo de ${std.name} carregado!`);
+    }
+
+    function clearFoliarForm() {
+      ['N', 'P', 'K', 'Ca', 'Mg', 'S', 'B', 'Zn', 'Fe', 'Mn', 'Cu'].forEach(k => {
+        document.getElementById(`fol-${k}`).value = '';
+      });
+      recalculateFoliar();
+      showToast('Campos da análise foliar limpos.', 'warning');
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. LÓGICA DE ANÁLISE DE SOLO — ALTA PRODUTIVIDADE (P-REM, V% 65-70, GESSO)
+    // -------------------------------------------------------------------------
+    function computeSoilMetrics(s, profileKey) {
+      const clay = getBufferClass(s.argila, s.prem);
+      const K_cmolc = s.K / 391;
+      const SB = s.Ca + s.Mg + K_cmolc;
+      const t = SB + s.Al;
+      const T = SB + s.HAl;
+      const V1 = T > 0 ? (SB / T) * 100 : 0;
+      const m = t > 0 ? (s.Al / t) * 100 : 0;
+      const phH2OEquiv = s.phType === 'CaCl2' && s.ph > 0 ? (s.ph + 0.6) : s.ph;
+
+      const pctCa = T > 0 ? (s.Ca / T) * 100 : 0;
+      const pctMg = T > 0 ? (s.Mg / T) * 100 : 0;
+      const pctK  = T > 0 ? (K_cmolc / T) * 100 : 0;
+      const pctHAl = T > 0 ? (s.HAl / T) * 100 : 0;
+
+      const caMgRatio = s.Mg > 0 ? (s.Ca / s.Mg) : null;
+      const caKRatio  = K_cmolc > 0 ? (s.Ca / K_cmolc) : null;
+      const mgKRatio  = K_cmolc > 0 ? (s.Mg / K_cmolc) : null;
+
+      const pClass  = classifyPMehlich(s.P, clay.code);
+      const kClass  = classifyKSoil(s.K);
+      const caClass = classifyGenericSoil(s.Ca, 1.5, 3.0, 4.5);
+      const mgClass = classifyGenericSoil(s.Mg, 0.5, 1.0, 1.8);
+      const sClass  = classifyGenericSoil(s.S, 6.0, 12.0, 18.0);
+      const bClass  = classifyGenericSoil(s.B, 0.40, 0.65, 1.00);
+      const znClass = classifyGenericSoil(s.Zn, 1.0, 1.8, 2.8);
+      const cuClass = classifyGenericSoil(s.Cu, 0.5, 1.0, 1.5);
+
+      // -----------------------------------------------------------------------
+      // TODOS OS 5 MÉTODOS DE CALAGEM (CORRIGIDOS PELO PRNT E FATOR PROF.)
+      // -----------------------------------------------------------------------
+      const prntFactor = (100 / (s.PRNT || 85)) * (s.pFactor || 1.0);
+
+      // Método 1: Saturação por Bases (V% - IAC / Raij)
+      const nc_v_bases = (T > 0 && s.V2 > V1)
+        ? Math.max(0, ((s.V2 - V1) * T / 100) * prntFactor)
+        : 0;
+
+      // Método 2: 5ª Aproximação MG (Neutralização do Al3+ + Elevação de Ca2+ e Mg2+)
+      // Fator Y estimado via P-rem ou Argila%; X (exigência Ca+Mg) = 3,5 (Café) ou 2,5 (Grãos); mt = 10%
+      let factorY = 2.0;
+      if (s.prem > 0) {
+        if (s.prem <= 4) factorY = 4.0;
+        else if (s.prem <= 10) factorY = 3.2;
+        else if (s.prem <= 19) factorY = 2.5;
+        else if (s.prem <= 30) factorY = 1.8;
+        else factorY = 1.2;
+      } else {
+        if (s.argila > 60) factorY = 3.5;
+        else if (s.argila > 35) factorY = 2.5;
+        else if (s.argila >= 15) factorY = 1.8;
+        else factorY = 1.0;
+      }
+      const mt_tol = 10; // tolerância saturação Al% alta produtividade
+      const reqX_CaMg = (profileKey === 'soja_alta' || profileKey === 'milho_alta') ? 2.5 : 3.5;
+      const alPart = Math.max(0, factorY * (s.Al - (mt_tol * t / 100)));
+      const caMgPart = Math.max(0, reqX_CaMg - (s.Ca + s.Mg));
+      const nc_mg_al_camg = Math.max(0, (alPart + caMgPart) * prntFactor);
+
+      // Método 3: Saturação por Bases na CTC Efetiva (Ve% - 5ª Aprox. MG)
+      // Meta Ve2 = 85% da CTC efetiva (t)
+      const ve1 = t > 0 ? (SB / t) * 100 : 0;
+      const ve2 = 85;
+      const nc_ve_efetiva = (t > 0 && ve2 > ve1)
+        ? Math.max(0, (((ve2 - ve1) * t / 100) + Math.max(0, reqX_CaMg - (s.Ca + s.Mg)) * 0.5) * prntFactor)
+        : 0;
+
+      // Método 4: Equilíbrio de Cátions na CTC (Albrecht / Kinsey: Ca = 50% de T, Mg = 15% de T)
+      const targetCa = T * 0.50;
+      const targetMg = T * 0.15;
+      const defCa = Math.max(0, targetCa - s.Ca);
+      const defMg = Math.max(0, targetMg - s.Mg);
+      const nc_albrecht = T > 0 ? Math.max(0, (defCa + defMg) * prntFactor) : 0;
+
+      // Método 5: Tampão / pH Alvo (SMP Estimado a partir de H+Al e pH H2O eq. para atingir pH 6,2)
+      const targetPH = 6.2;
+      const phGap = Math.max(0, targetPH - phH2OEquiv);
+      const nc_smp_estimado = (phGap > 0 && s.HAl > 0)
+        ? Math.max(0, (s.HAl * (phGap / Math.max(0.8, (7.0 - phH2OEquiv))) * 1.15) * prntFactor)
+        : 0;
+
+      const allLimingMethods = {
+        v_bases:      { id: 'v_bases',      name: '1. Sat. Bases (V% - IAC)',         short: 'Método V%',        val: nc_v_bases,      desc: `Eleva V% de ${V1.toFixed(1)}% para ${s.V2}% na CTC (T=${T.toFixed(2)}).` },
+        mg_al_camg:   { id: 'mg_al_camg',   name: '2. Al³⁺ + Ca/Mg (5ª Aprox. MG)',   short: '5ª Aprox. MG',     val: nc_mg_al_camg,   desc: `Y=${factorY.toFixed(1)} (tampão) + elevação Ca+Mg para ${reqX_CaMg} cmolc.` },
+        ve_efetiva:   { id: 've_efetiva',   name: '3. Sat. CTC Efetiva (Ve% MG)',     short: 'Método Ve% MG',    val: nc_ve_efetiva,   desc: `Eleva saturação na CTC efetiva (t=${t.toFixed(2)}) para 85%.` },
+        albrecht:     { id: 'albrecht',     name: '4. Equilíbrio CTC (Albrecht)',     short: 'Albrecht CTC',     val: nc_albrecht,     desc: `Busca 50% Ca (${targetCa.toFixed(2)}) e 15% Mg (${targetMg.toFixed(2)}) na CTC.` },
+        smp_estimado: { id: 'smp_estimado', name: '5. Tampão / pH Alvo (SMP Est.)',   short: 'SMP / pH 6,2',     val: nc_smp_estimado, desc: `Corrige pH(H₂O eq.) de ${phH2OEquiv.toFixed(1)} para pH 6,2 via poder tampão.` }
+      };
+
+      const selectedLimingKey = s.limingMethod || 'v_bases';
+      const selectedLiming = allLimingMethods[selectedLimingKey] || allLimingMethods.v_bases;
+      const NC = selectedLiming.val;
+
+      // -----------------------------------------------------------------------
+      // TODOS OS 5 MÉTODOS DE GESSAGEM (KG/HA E T/HA)
+      // -----------------------------------------------------------------------
+      const needsGypsumSubsoil = s.prof === '20-40' && (s.Ca < 0.5 || s.Al > 0.5 || m > 25);
+      const needsGypsumTopsoil = s.prof === '0-20' && ((s.S < 12 && s.argila > 15) || pctCa < 40);
+
+      // Método 1: Embrapa Cerrados (Argila% × 50 para perenes/café ou × 50 geral)
+      const ng_argila_50 = Math.round(50 * s.argila);
+
+      // Método 2: 5ª Aproximação MG (baseado em P-rem ou Argila% — Alvarez V. et al.)
+      let ng_prem_mg = 0;
+      if (s.prem > 0) {
+        if (s.prem <= 4) ng_prem_mg = 2400;
+        else if (s.prem <= 10) ng_prem_mg = 2000;
+        else if (s.prem <= 19) ng_prem_mg = 1600;
+        else if (s.prem <= 30) ng_prem_mg = 1200;
+        else if (s.prem <= 44) ng_prem_mg = 800;
+        else ng_prem_mg = 400;
+      } else {
+        ng_prem_mg = Math.round(40 * s.argila);
+      }
+
+      // Método 3: Vitti / Demattê (Elevação de Ca2+ ou saturação Ca/t >= 40% em subsuperfície)
+      const targetCaSub = Math.max(0.8, t * 0.40);
+      const ng_ca_subsolo = s.Ca < targetCaSub
+        ? Math.round(Math.max(500, (targetCaSub - s.Ca) * 1000 * 1.6))
+        : 0;
+
+      // Método 4: Caires / Raij (Elevação de V% em subsuperfície 20-40 cm para 50%)
+      const vSubTarget = 50;
+      const ng_v_subsolo = (T > 0 && V1 < vSubTarget)
+        ? Math.round(((vSubTarget - V1) * T / 100) * 1000 * 1.4)
+        : 0;
+
+      // Método 5: Suprimento de Enxofre (S-SO4 < 12 mg/dm3 -> elevar para 15 mg/dm3; gesso = 15% S)
+      const sDeficitMg = Math.max(0, 15 - s.S);
+      const sNeededKgHa = sDeficitMg * 2; // 0-20 cm (~2 milhões kg solo/ha)
+      const ng_enxofre_balanco = sNeededKgHa > 0 ? Math.round((sNeededKgHa / 0.15) * 1.5) : 0;
+
+      const allGypsumMethods = {
+        argila_50:       { id: 'argila_50',       name: '1. Textura (Argila% × 50)',        short: 'Embrapa Argila', val: ng_argila_50,       desc: `${s.argila}% argila × 50 kg/ha (padrão café/cerrado).` },
+        prem_mg:         { id: 'prem_mg',         name: '2. P-rem (5ª Aprox. MG)',          short: '5ª Aprox. P-rem',val: ng_prem_mg,         desc: `Tampão P-rem (${s.prem || 'est.'} mg/L) conforme tabela CFSEMG.` },
+        ca_subsolo:      { id: 'ca_subsolo',      name: '3. Elevação Ca²⁺ Subsolo (Vitti)', short: 'Vitti Ca²⁺',     val: ng_ca_subsolo,      desc: `Eleva Ca²⁺ para ${targetCaSub.toFixed(2)} cmolc (40% da CTC efetiva).` },
+        v_subsolo:       { id: 'v_subsolo',       name: '4. Sat. Bases Subsolo (Caires)',   short: 'Caires V% 50%',  val: ng_v_subsolo,       desc: `Eleva V% para 50% visando aprofundamento radicular.` },
+        enxofre_balanco: { id: 'enxofre_balanco', name: '5. Suprimento de Enxofre (S-SO₄)', short: 'Correção S-SO₄', val: ng_enxofre_balanco, desc: `Eleva S-SO₄ de ${s.S} para 15 mg/dm³ (gesso com 15% S).` }
+      };
+
+      const selectedGypsumKey = s.gypsumMethod || 'argila_50';
+      const selectedGypsum = allGypsumMethods[selectedGypsumKey] || allGypsumMethods.argila_50;
+      const NG_kg = selectedGypsum.val;
+
+      let recN = 0, recP2O5 = 0, recK2O = 0, recS = 0, recB = 0, recZn = 0;
+      const pMult = { 1: 1.75, 2: 1.4, 3: 1.0, 4: 0.75, 5: 0.45 }[pClass.level];
+      const kMult = { 1: 1.45, 2: 1.25, 3: 1.0, 4: 0.85, 5: 0.65 }[kClass.level];
+
+      if (profileKey === 'soja_alta') {
+        recN = 0;
+        recP2O5 = Math.round((s.prod * 1.3) * pMult);
+        recK2O = Math.round((s.prod * 2.4) * kMult);
+        recS = s.S < 12 ? 35 : 20;
+        recB = s.B < 0.65 ? 2.0 : 1.0;
+        recZn = s.Zn < 1.8 ? 4.0 : 2.0;
+      } else if (profileKey === 'milho_alta') {
+        recN = Math.round(s.prod * 1.35);
+        recP2O5 = Math.round((s.prod * 0.65) * pMult);
+        recK2O = Math.round((s.prod * 1.15) * kMult);
+        recS = s.S < 12 ? 45 : 25;
+        recB = s.B < 0.65 ? 2.5 : 1.5;
+        recZn = s.Zn < 1.8 ? 5.0 : 2.5;
+      } else if (profileKey === 'cafe_baixa') {
+        recN = Math.round(140 + (s.prod * 3.8));
+        if (s.mo > 3.8) recN = Math.round(recN * 0.90);
+        recP2O5 = Math.round((30 + s.prod * 0.9) * pMult);
+        recK2O = Math.round((65 + s.prod * 3.6) * kMult);
+        recS = s.S < 12 ? Math.round(30 + s.prod * 0.35) : Math.round(20 + s.prod * 0.25);
+        recB = s.B < 0.65 ? 3.5 : 2.0;
+        recZn = s.Zn < 1.8 ? 5.0 : 3.0;
+      } else {
+        recN = Math.round(180 + (s.prod * 4.5));
+        if (s.mo > 3.8) recN = Math.round(recN * 0.92);
+        recP2O5 = Math.round((35 + s.prod * 1.2) * pMult);
+        recK2O = Math.round((90 + s.prod * 4.8) * kMult);
+        recS = s.S < 12 ? Math.round(45 + s.prod * 0.45) : Math.round(30 + s.prod * 0.3);
+        recB = s.B < 0.65 ? 4.0 : 2.5;
+        recZn = s.Zn < 1.8 ? 6.0 : 3.5;
+      }
+
+      return {
+        clay, K_cmolc, SB, t, T, V1, m, phH2OEquiv,
+        pctCa, pctMg, pctK, pctHAl,
+        caMgRatio, caKRatio, mgKRatio,
+        pClass, kClass, caClass, mgClass, sClass, bClass, znClass, cuClass,
+        NC, NG: NG_kg, needsGypsumSubsoil, needsGypsumTopsoil,
+        selectedLiming, selectedGypsum, allLimingMethods, allGypsumMethods,
+        recN, recP2O5, recK2O, recS, recB, recZn
+      };
+    }
+
+    function getBufferClass(argila, prem) {
+      if (prem > 0) {
+        if (prem <= 4)  return { code: 'muito_argiloso', label: `Muito Tampão (P-rem ${prem} mg/L)` };
+        if (prem <= 10) return { code: 'argiloso', label: `Alto Tampão (P-rem ${prem} mg/L)` };
+        if (prem <= 19) return { code: 'argiloso', label: `Argiloso / P-rem ${prem} mg/L` };
+        if (prem <= 30) return { code: 'medio', label: `Médio Tampão (P-rem ${prem} mg/L)` };
+        return { code: 'arenoso', label: `Baixo Tampão (P-rem ${prem} mg/L)` };
+      }
+      if (argila < 15) return { code: 'arenoso', label: 'Arenoso (<15% argila)' };
+      if (argila <= 35) return { code: 'medio', label: 'Médio (15–35% argila)' };
+      if (argila <= 60) return { code: 'argiloso', label: 'Argiloso (35–60% argila)' };
+      return { code: 'muito_argiloso', label: 'Muito Argiloso (>60% argila)' };
+    }
+
+    function classifyPMehlich(P, clayCode) {
+      const limits = {
+        muito_argiloso: [2.7, 5.4, 8.0, 12.0],
+        argiloso:       [4.0, 8.0, 12.0, 18.0],
+        medio:          [6.6, 12.0, 20.0, 30.0],
+        arenoso:        [10.0, 20.0, 30.0, 45.0]
+      }[clayCode];
+
+      if (P <= limits[0]) return { label: 'Muito Baixo', level: 1, color: 'bg-red-100 text-red-800 border-red-300' };
+      if (P <= limits[1]) return { label: 'Baixo', level: 2, color: 'bg-amber-100 text-amber-900 border-amber-300' };
+      if (P <= limits[2]) return { label: 'Médio', level: 3, color: 'bg-yellow-100 text-yellow-900 border-yellow-300' };
+      if (P <= limits[3]) return { label: 'Bom', level: 4, color: 'bg-emerald-100 text-emerald-900 border-emerald-300' };
+      return { label: 'Muito Bom (Alta Prod.)', level: 5, color: 'bg-teal-100 text-teal-900 border-teal-300' };
+    }
+
+    function classifyKSoil(K_mg) {
+      if (K_mg <= 15) return { label: 'Muito Baixo', level: 1, color: 'bg-red-100 text-red-800 border-red-300' };
+      if (K_mg <= 40) return { label: 'Baixo', level: 2, color: 'bg-amber-100 text-amber-900 border-amber-300' };
+      if (K_mg <= 70) return { label: 'Médio', level: 3, color: 'bg-yellow-100 text-yellow-900 border-yellow-300' };
+      if (K_mg <= 120) return { label: 'Bom', level: 4, color: 'bg-emerald-100 text-emerald-900 border-emerald-300' };
+      return { label: 'Muito Bom (Alta Prod.)', level: 5, color: 'bg-teal-100 text-teal-900 border-teal-300' };
+    }
+
+    function classifyGenericSoil(val, low, med, good) {
+      if (val <= low) return { label: 'Baixo', color: 'bg-red-100 text-red-800 border-red-300' };
+      if (val <= med) return { label: 'Médio', color: 'bg-amber-100 text-amber-900 border-amber-300' };
+      if (val <= good) return { label: 'Bom', color: 'bg-emerald-100 text-emerald-900 border-emerald-300' };
+      return { label: 'Alto / Excelente', color: 'bg-teal-100 text-teal-900 border-teal-300' };
+    }
+
+    function getSoilInputs() {
+      const num = id => {
+        const v = parseFloat(document.getElementById(id).value);
+        return isNaN(v) ? 0 : v;
+      };
+      return {
+        talhao: document.getElementById('solo-talhao').value.trim() || 'Talhão Sem Nome',
+        prof: document.getElementById('solo-prof').value,
+        argila: num('solo-argila'),
+        prem: num('solo-prem'),
+        prod: num('solo-prod') || 70,
+        phType: document.getElementById('solo-ph-type').value,
+        ph: num('solo-ph'),
+        mo: num('solo-mo'),
+        P: num('solo-P'),
+        K: num('solo-K'),
+        Ca: num('solo-Ca'),
+        Mg: num('solo-Mg'),
+        Al: num('solo-Al'),
+        HAl: num('solo-HAl'),
+        S: num('solo-S'),
+        B: num('solo-B'),
+        Zn: num('solo-Zn'),
+        Fe: num('solo-Fe'),
+        Mn: num('solo-Mn'),
+        Cu: num('solo-Cu'),
+        limingMethod: document.getElementById('solo-liming-method').value,
+        gypsumMethod: document.getElementById('solo-gypsum-method').value,
+        V2: num('solo-V2') || 65,
+        PRNT: num('solo-PRNT') || 85,
+        pFactor: parseFloat(document.getElementById('solo-pfactor').value) || 1.0
+      };
+    }
+
+    function recalculateSoil() {
+      const s = getSoilInputs();
+      const profileKey = getSelectedProfileKey();
+      const mData = computeSoilMetrics(s, profileKey);
+      document.getElementById('label-solo-ph').textContent = `pH (${s.phType})`;
+
+      const { clay, K_cmolc, SB, t, T, V1, m, phH2OEquiv, pctCa, pctMg, pctK, pctHAl, pClass, kClass, caClass, mgClass, sClass, bClass, znClass, cuClass, NC, NG: NG_kg, needsGypsumSubsoil, needsGypsumTopsoil, selectedLiming, selectedGypsum, allLimingMethods, allGypsumMethods, recN, recP2O5, recK2O, recS, recB, recZn } = mData;
+      document.getElementById('solo-classe-textural').textContent = clay.label;
+      document.getElementById('solo-k-cmolc').textContent = `K: ${K_cmolc.toFixed(2)} cmolc/dm³ | pH(H₂O eq.): ${phH2OEquiv.toFixed(1)}`;
+
+      const kpis = [
+        { title: 'Soma Bases (SB)', val: SB.toFixed(2), unit: 'cmolc/dm³', ok: SB >= 3.5 },
+        { title: 'CTC Efetiva (t)', val: t.toFixed(2), unit: 'cmolc/dm³', ok: t >= 3.5 },
+        { title: 'CTC pH 7,0 (T)', val: T.toFixed(2), unit: 'cmolc/dm³', ok: T >= 6.0 },
+        { title: 'Sat. Bases (V%)', val: V1.toFixed(1) + '%', unit: `Meta: ${s.V2}%`, ok: V1 >= (s.V2 - 4) },
+        { title: 'Sat. Al³⁺ (m%)', val: m.toFixed(1) + '%', unit: 'Ideal: <10%', ok: m <= 10 }
+      ];
+
+      document.getElementById('soil-kpis-grid').innerHTML = kpis.map(k => `
+        <div class="p-3 rounded-xl border ${k.ok ? 'border-emerald-200 bg-emerald-50/50' : 'border-amber-300 bg-amber-50/70'}">
+          <div class="text-[11px] font-bold text-slate-600">${k.title}</div>
+          <div class="text-lg font-extrabold text-slate-900 mt-0.5">${k.val}</div>
+          <div class="text-[10px] font-semibold text-slate-500">${k.unit}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('soil-ctc-bar').innerHTML = `
+        <div style="width:${pctCa.toFixed(1)}%" class="bg-emerald-600 flex items-center justify-center" title="Ca/T: ${pctCa.toFixed(1)}%">${pctCa >= 10 ? pctCa.toFixed(0)+'%' : ''}</div>
+        <div style="width:${pctMg.toFixed(1)}%" class="bg-teal-500 flex items-center justify-center" title="Mg/T: ${pctMg.toFixed(1)}%">${pctMg >= 8 ? pctMg.toFixed(0)+'%' : ''}</div>
+        <div style="width:${pctK.toFixed(1)}%" class="bg-amber-500 flex items-center justify-center" title="K/T: ${pctK.toFixed(1)}%"></div>
+        <div style="width:${pctHAl.toFixed(1)}%" class="bg-slate-400 flex items-center justify-center" title="H+Al/T: ${pctHAl.toFixed(1)}%">${pctHAl >= 12 ? pctHAl.toFixed(0)+'%' : ''}</div>
+      `;
+
+      const caMgRatio = mData.caMgRatio !== null ? mData.caMgRatio.toFixed(1) : '--';
+      const caKRatio  = mData.caKRatio !== null ? mData.caKRatio.toFixed(1) : '--';
+      const mgKRatio  = mData.mgKRatio !== null ? mData.mgKRatio.toFixed(1) : '--';
+
+      document.getElementById('soil-ctc-legend').innerHTML = `
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-600 inline-block"></span>Ca/T: <strong>${pctCa.toFixed(1)}%</strong> (45–55%)</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-teal-500 inline-block"></span>Mg/T: <strong>${pctMg.toFixed(1)}%</strong> (12–18%)</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-500 inline-block"></span>K/T: <strong>${pctK.toFixed(1)}%</strong> (3,5–5%)</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-400 inline-block"></span>H+Al: ${pctHAl.toFixed(1)}%</span>
+      `;
+
+      document.getElementById('soil-cation-ratios').innerHTML = `
+        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200">
+          <span class="text-slate-500 font-semibold block">Ca / Mg (Ideal 3–4)</span>
+          <strong class="text-slate-900 text-sm">${caMgRatio}</strong>
+        </div>
+        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200">
+          <span class="text-slate-500 font-semibold block">Ca / K (Ideal 10–15)</span>
+          <strong class="text-slate-900 text-sm">${caKRatio}</strong>
+        </div>
+        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200">
+          <span class="text-slate-500 font-semibold block">Mg / K (Ideal 3–4)</span>
+          <strong class="text-slate-900 text-sm">${mgKRatio}</strong>
+        </div>
+      `;
+
+      const soilItems = [
+        { name: 'P (Mehlich)', val: `${s.P} mg/dm³`, badge: pClass },
+        { name: 'K (Potássio)', val: `${s.K} mg/dm³`, badge: kClass },
+        { name: 'Ca²⁺ (Cálcio)', val: `${s.Ca} cmolc`, badge: caClass },
+        { name: 'Mg²⁺ (Magnésio)', val: `${s.Mg} cmolc`, badge: mgClass },
+        { name: 'S-SO₄ (Enxofre)', val: `${s.S} mg/dm³`, badge: sClass },
+        { name: 'B (Boro)', val: `${s.B} mg/dm³`, badge: bClass },
+        { name: 'Zn (Zinco)', val: `${s.Zn} mg/dm³`, badge: znClass },
+        { name: 'Cu (Cobre)', val: `${s.Cu} mg/dm³`, badge: cuClass }
+      ];
+
+      document.getElementById('soil-interpretation-grid').innerHTML = soilItems.map(item => `
+        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70">
+          <div class="text-xs font-bold text-slate-600">${item.name}</div>
+          <div class="text-sm font-extrabold text-slate-900 my-1">${item.val}</div>
+          <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold border ${item.badge.color}">${item.badge.label}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('calc-nc-method-badge').textContent = selectedLiming.short;
+      document.getElementById('calc-nc-value').textContent = NC.toFixed(2).replace('.', ',');
+
+      let calcTypeMsg = '';
+      if (NC <= 0.1) {
+        calcTypeMsg = `[${selectedLiming.name}] Saturação/acidez adequada (${selectedLiming.desc}). Manter monitoramento de acidez gerada por adubos nitrogenados.`;
+      } else {
+        if (s.Mg < 0.9 || (s.Mg > 0 && (s.Ca / s.Mg) > 4.2)) {
+          calcTypeMsg = `[${selectedLiming.name}] Usar Calcário DOLOMÍTICO (MgO > 12%) para elevar Mg²⁺ (meta 12–18% da CTC) e equilibrar relação Ca/Mg (atual ${caMgRatio}).`;
+        } else if (s.Mg > 0 && (s.Ca / s.Mg) < 2.2) {
+          calcTypeMsg = `[${selectedLiming.name}] Usar Calcário CALCÍTICO (MgO < 5%) pois o Magnésio já está elevado frente ao Cálcio.`;
+        } else {
+          calcTypeMsg = `[${selectedLiming.name}] Usar Calcário MAGNESIANO ou DOLOMÍTICO (${selectedLiming.desc}).`;
+        }
+      }
+      document.getElementById('calc-nc-type').textContent = calcTypeMsg;
+
+      document.getElementById('calc-ng-method-badge').textContent = selectedGypsum.short;
+      let ngReason = '';
+      if (needsGypsumSubsoil || needsGypsumTopsoil) {
+        ngReason = needsGypsumSubsoil
+          ? `[${selectedGypsum.name}] ESSENCIAL para aprofundamento radicular! Subsolo limitante (Ca: ${s.Ca}, Al³⁺: ${s.Al}, m%: ${m.toFixed(0)}%). ${selectedGypsum.desc}`
+          : `[${selectedGypsum.name}] INDICADA para suprir S-SO₄ (atual ${s.S} mg/dm³) e carrear Ca²⁺ em profundidade. ${selectedGypsum.desc}`;
+      } else {
+        ngReason = `[${selectedGypsum.name}] Perfil condicionado (Ca: ${s.Ca} cmolc, m%: ${m.toFixed(0)}%, S: ${s.S} mg/dm³). ${selectedGypsum.desc}`;
+      }
+      document.getElementById('calc-ng-value').textContent = (NG_kg / 1000).toFixed(2).replace('.', ',');
+      document.getElementById('calc-ng-kg').textContent = NG_kg.toLocaleString('pt-BR');
+      document.getElementById('calc-ng-note').textContent = ngReason;
+
+      // Renderiza quadro comparativo dos 5 métodos de calagem
+      document.getElementById('all-liming-methods-list').innerHTML = Object.values(allLimingMethods).map(mItem => {
+        const isSelected = mItem.id === selectedLiming.id;
+        return `
+          <div onclick="document.getElementById('solo-liming-method').value='${mItem.id}'; recalculateSoil();"
+            class="p-2.5 rounded-xl border cursor-pointer transition ${isSelected ? 'bg-amber-50 border-amber-400 ring-1 ring-amber-400' : 'bg-slate-50/70 border-slate-200 hover:bg-slate-100'}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-slate-800">${mItem.name}</span>
+              <span class="font-extrabold text-sm ${isSelected ? 'text-amber-950' : 'text-slate-900'}">${mItem.val.toFixed(2).replace('.', ',')} t/ha</span>
+            </div>
+            <div class="text-[11px] text-slate-500 mt-0.5">${mItem.desc}</div>
+          </div>
+        `;
+      }).join('');
+
+      // Renderiza quadro comparativo dos 5 métodos de gessagem
+      document.getElementById('all-gypsum-methods-list').innerHTML = Object.values(allGypsumMethods).map(gItem => {
+        const isSelected = gItem.id === selectedGypsum.id;
+        return `
+          <div onclick="document.getElementById('solo-gypsum-method').value='${gItem.id}'; recalculateSoil();"
+            class="p-2.5 rounded-xl border cursor-pointer transition ${isSelected ? 'bg-sky-50 border-sky-400 ring-1 ring-sky-400' : 'bg-slate-50/70 border-slate-200 hover:bg-slate-100'}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-slate-800">${gItem.name}</span>
+              <span class="font-extrabold text-sm ${isSelected ? 'text-sky-950' : 'text-slate-900'}">${(gItem.val / 1000).toFixed(2).replace('.', ',')} t/ha <span class="text-[11px] font-semibold">(${gItem.val} kg)</span></span>
+            </div>
+            <div class="text-[11px] text-slate-500 mt-0.5">${gItem.desc}</div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('npk-prod-badge').textContent = `Meta: ${s.prod} sc/ha`;
+
+      document.getElementById('npk-cards-grid').innerHTML = `
+        <div class="bg-white p-3 rounded-xl border border-emerald-200 text-center">
+          <div class="text-[11px] font-bold text-slate-500">N</div>
+          <div class="text-xl font-extrabold text-agro-900 mt-0.5">${recN}</div>
+          <div class="text-[10px] font-bold text-agro-700">kg/ha</div>
+        </div>
+        <div class="bg-white p-3 rounded-xl border border-emerald-200 text-center">
+          <div class="text-[11px] font-bold text-slate-500">P₂O₅</div>
+          <div class="text-xl font-extrabold text-amber-800 mt-0.5">${recP2O5}</div>
+          <div class="text-[10px] font-bold text-amber-700">kg/ha</div>
+        </div>
+        <div class="bg-white p-3 rounded-xl border border-emerald-200 text-center">
+          <div class="text-[11px] font-bold text-slate-500">K₂O</div>
+          <div class="text-xl font-extrabold text-sky-900 mt-0.5">${recK2O}</div>
+          <div class="text-[10px] font-bold text-sky-700">kg/ha</div>
+        </div>
+        <div class="bg-white p-3 rounded-xl border border-emerald-200 text-center">
+          <div class="text-[11px] font-bold text-slate-500">Enxofre (S)</div>
+          <div class="text-xl font-extrabold text-yellow-800 mt-0.5">${recS}</div>
+          <div class="text-[10px] font-bold text-yellow-700">kg/ha</div>
+        </div>
+        <div class="bg-white p-3 rounded-xl border border-emerald-200 text-center">
+          <div class="text-[11px] font-bold text-slate-500">Boro (B)</div>
+          <div class="text-xl font-extrabold text-purple-900 mt-0.5">${recB.toFixed(1)}</div>
+          <div class="text-[10px] font-bold text-purple-700">kg/ha</div>
+        </div>
+        <div class="bg-white p-3 rounded-xl border border-emerald-200 text-center">
+          <div class="text-[11px] font-bold text-slate-500">Zinco (Zn)</div>
+          <div class="text-xl font-extrabold text-teal-900 mt-0.5">${recZn.toFixed(1)}</div>
+          <div class="text-[10px] font-bold text-teal-700">kg/ha</div>
+        </div>
+      `;
+
+      const parcelamentoText = profileKey === 'cafe_super'
+        ? `<strong>Manejo Fertirrigado / Super Alta Carga:</strong> Parcelar N, K₂O e Boro semanalmente ou quinzenalmente via fertirrigação de Setembro a Abril (maior demanda de K₂O na granação Jan–Mar). Aplicar P₂O₅ no início das águas.`
+        : profileKey === 'cafe_baixa'
+        ? `<strong>Manejo Bienal / Baixa Carga (&lt;35 sc/ha):</strong> Parcelar N e K₂O em <strong>3 coberturas</strong> (Out, Dez, Fev), evitando excesso de K₂O de exportação e focando na formação de ramos novos, enraizamento e reserva foliar de <strong>Boro e Zinco</strong> para a florada da próxima safra.`
+        : `<strong>Manejo de Alta Carga:</strong> Parcelar N e K₂O em <strong>4 coberturas</strong> (Out, Dez, Jan, Mar) para evitar lixiviação e salinização. Aplicar P₂O₅, Boro e Zinco via solo na 1ª parcela (Out/Nov) e complementar micros via foliar.`;
+
+      document.getElementById('npk-management-note').innerHTML = parcelamentoText;
+
+      return mData;
+    }
+
+    function loadSoilExample() {
+      const profileKey = getSelectedProfileKey();
+      const std = FOLIAR_STANDARDS[profileKey] || FOLIAR_STANDARDS.cafe_alta;
+      const isLowLoad = profileKey === 'cafe_baixa';
+      document.getElementById('solo-talhao').value = isLowLoad ? 'Talhão 07 - Sequeiro Ano Pousio' : 'Talhão 04 - Pivô Alta Carga';
+      document.getElementById('solo-prof').value = '0-20';
+      document.getElementById('solo-argila').value = 45;
+      document.getElementById('solo-prem').value = 18;
+      document.getElementById('solo-prod').value = std.defaultProd;
+      document.getElementById('solo-ph-type').value = 'H2O';
+      document.getElementById('solo-ph').value = isLowLoad ? 5.6 : 5.5;
+      document.getElementById('solo-mo').value = 3.1;
+      document.getElementById('solo-P').value = isLowLoad ? 10.5 : 9.2;
+      document.getElementById('solo-K').value = isLowLoad ? 85 : 78;
+      document.getElementById('solo-Ca').value = isLowLoad ? 2.8 : 2.6;
+      document.getElementById('solo-Mg').value = isLowLoad ? 0.75 : 0.65;
+      document.getElementById('solo-Al').value = isLowLoad ? 0.10 : 0.20;
+      document.getElementById('solo-HAl').value = isLowLoad ? 3.8 : 4.2;
+      document.getElementById('solo-S').value = 8.5;
+      document.getElementById('solo-B').value = 0.42;
+      document.getElementById('solo-Zn').value = 1.4;
+      document.getElementById('solo-Fe').value = 52;
+      document.getElementById('solo-Mn').value = 14.0;
+      document.getElementById('solo-Cu').value = 0.85;
+      document.getElementById('solo-liming-method').value = 'v_bases';
+      document.getElementById('solo-gypsum-method').value = 'argila_50';
+      document.getElementById('solo-V2').value = std.defaultV2;
+      document.getElementById('solo-PRNT').value = 85;
+      document.getElementById('solo-pfactor').value = '1.0';
+      recalculateSoil();
+      showToast(`Exemplo de Solo (${std.name}) carregado!`);
+    }
+
+    function clearSoilForm() {
+      ['solo-ph', 'solo-mo', 'solo-P', 'solo-K', 'solo-Ca', 'solo-Mg', 'solo-Al', 'solo-HAl', 'solo-S', 'solo-B', 'solo-Zn', 'solo-Fe', 'solo-Mn', 'solo-Cu'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      recalculateSoil();
+      showToast('Campos da análise de solo limpos.', 'warning');
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. PERSISTÊNCIA EM LOCALSTORAGE & HISTÓRICO DE TALHÕES
+    // -------------------------------------------------------------------------
+    const STORAGE_KEY = 'agronutri_lab_history_v2';
+
+    function getHistory() {
+      try {
+        return JSON.parse(safeStorage.getItem(STORAGE_KEY)) || [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function setHistory(list) {
+      safeStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      updateHistoryBadge();
+    }
+
+    function updateHistoryBadge() {
+      const count = getHistory().length;
+      document.getElementById('history-badge').textContent = count;
+    }
+
+    function saveFoliarAnalysis() {
+      const data = getFoliarInputs();
+      const stdName = (FOLIAR_STANDARDS[data.cultura] || FOLIAR_STANDARDS.cafe_alta).name;
+      const record = {
+        id: 'FOL-' + Date.now(),
+        type: 'foliar',
+        createdAt: new Date().toLocaleDateString('pt-BR'),
+        talhao: data.talhao,
+        summary: `${stdName} | Meta: ${data.prod} sc/ha | N: ${data.values.N ?? '-'} | K: ${data.values.K ?? '-'} | B: ${data.values.B ?? '-'}`,
+        payload: data
+      };
+      const list = getHistory();
+      list.unshift(record);
+      setHistory(list);
+      showToast(`Análise Foliar de "${data.talhao}" salva no histórico!`);
+    }
+
+    function saveSoilAnalysis() {
+      const data = getSoilInputs();
+      const calc = recalculateSoil();
+      const record = {
+        id: 'SOL-' + Date.now(),
+        type: 'solo',
+        createdAt: new Date().toLocaleDateString('pt-BR'),
+        talhao: data.talhao,
+        summary: `Prof: ${data.prof} cm | V%: ${calc.V1.toFixed(1)}% (Meta ${data.V2}%) | NC: ${calc.NC.toFixed(2)} t/ha | NPK: ${calc.recN}-${calc.recP2O5}-${calc.recK2O}`,
+        payload: data
+      };
+      const list = getHistory();
+      list.unshift(record);
+      setHistory(list);
+      showToast(`Análise de Solo de "${data.talhao}" salva no histórico!`);
+    }
+
+    function loadRecordToEditor(id) {
+      const item = getHistory().find(x => x.id === id);
+      if (!item) return;
+
+      if (item.type === 'foliar') {
+        const p = item.payload;
+        if (FOLIAR_STANDARDS[p.cultura]) {
+          document.getElementById('global-crop-profile').value = p.cultura;
+          updateProfileLabels(FOLIAR_STANDARDS[p.cultura]);
+        }
+        document.getElementById('fol-talhao').value = p.talhao;
+        document.getElementById('fol-cultivar').value = p.cultivar || '';
+        document.getElementById('fol-data').value = p.data;
+        document.getElementById('fol-estadio').value = p.estadio;
+        document.getElementById('fol-prod').value = p.prod;
+        Object.keys(p.values).forEach(k => {
+          document.getElementById(`fol-${k}`).value = p.values[k] ?? '';
+        });
+        recalculateFoliar();
+        switchTab('foliar');
+        showToast(`Análise Foliar "${p.talhao}" carregada!`);
+      } else {
+        const p = item.payload;
+        document.getElementById('solo-talhao').value = p.talhao;
+        document.getElementById('solo-prof').value = p.prof;
+        document.getElementById('solo-argila').value = p.argila;
+        document.getElementById('solo-prem').value = p.prem || '';
+        document.getElementById('solo-prod').value = p.prod;
+        document.getElementById('solo-ph-type').value = p.phType || 'H2O';
+        document.getElementById('solo-ph').value = p.ph;
+        document.getElementById('solo-mo').value = p.mo;
+        document.getElementById('solo-P').value = p.P;
+        document.getElementById('solo-K').value = p.K;
+        document.getElementById('solo-Ca').value = p.Ca;
+        document.getElementById('solo-Mg').value = p.Mg;
+        document.getElementById('solo-Al').value = p.Al;
+        document.getElementById('solo-HAl').value = p.HAl;
+        document.getElementById('solo-S').value = p.S;
+        document.getElementById('solo-B').value = p.B;
+        document.getElementById('solo-Zn').value = p.Zn;
+        document.getElementById('solo-Fe').value = p.Fe;
+        document.getElementById('solo-Mn').value = p.Mn;
+        document.getElementById('solo-Cu').value = p.Cu;
+        document.getElementById('solo-liming-method').value = p.limingMethod || 'v_bases';
+        document.getElementById('solo-gypsum-method').value = p.gypsumMethod || 'argila_50';
+        document.getElementById('solo-V2').value = p.V2;
+        document.getElementById('solo-PRNT').value = p.PRNT;
+        document.getElementById('solo-pfactor').value = p.pFactor || '1.0';
+        recalculateSoil();
+        switchTab('solo');
+        showToast(`Análise de Solo "${p.talhao}" carregada!`);
+      }
+    }
+
+    function exportHistoryJSON() {
+      const list = getHistory();
+      if (list.length === 0) {
+        showToast('Não há registros no histórico para exportar.', 'warning');
+        return;
+      }
+      const jsonStr = JSON.stringify(list, null, 2);
+      const fname = `AgroNutri_Backup_${new Date().toISOString().split('T')[0]}.json`;
+      triggerDownloadOrFallback(jsonStr, 'application/json;charset=utf-8', fname, 'Backup JSON do Histórico');
+    }
+
+    function importHistoryJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!Array.isArray(imported)) throw new Error('Formato inválido');
+          const current = getHistory();
+          const merged = [...imported, ...current];
+          setHistory(merged);
+          renderHistory();
+          showToast(`${imported.length} registro(s) importado(s) com sucesso!`);
+        } catch (err) {
+          showToast('Arquivo JSON inválido.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function deleteHistoryItem(id) {
+      showConfirmModal('Excluir Análise', 'Deseja realmente apagar este registro do histórico?', () => {
+        const filtered = getHistory().filter(x => x.id !== id);
+        setHistory(filtered);
+        renderHistory();
+        showToast('Registro excluído.', 'warning');
+      });
+    }
+
+    function confirmClearAllHistory() {
+      showConfirmModal('Limpar Todo o Histórico', 'Esta ação removerá permanentemente todas as análises salvas neste dispositivo.', () => {
+        setHistory([]);
+        renderHistory();
+        showToast('Histórico limpo com sucesso.', 'warning');
+      });
+    }
+
+    function renderHistory() {
+      const container = document.getElementById('history-list-container');
+      const query = document.getElementById('filter-talhao').value.toLowerCase();
+      const typeFilter = document.getElementById('filter-type').value;
+
+      const list = getHistory().filter(item => {
+        const matchText = item.talhao.toLowerCase().includes(query) || item.summary.toLowerCase().includes(query);
+        const matchType = typeFilter === 'all' || item.type === typeFilter;
+        return matchText && matchType;
+      });
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="md:col-span-2 card-surface bg-white rounded-2xl p-8 text-center border border-slate-200">
+            <p class="text-sm font-bold text-slate-700">Nenhuma análise encontrada no histórico.</p>
+            <p class="text-xs text-slate-500 mt-1">Preencha uma análise Foliar ou de Solo e clique em "Salvar no Histórico".</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map(item => {
+        const isFoliar = item.type === 'foliar';
+        const badge = isFoliar
+          ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-agro-900 border border-emerald-300">FOLIAR</span>'
+          : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-950 border border-amber-300">SOLO</span>';
+
+        return `
+          <div class="card-surface bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                ${badge}
+                <span class="text-xs font-semibold text-slate-500">${item.createdAt}</span>
+              </div>
+              <h4 class="text-base font-extrabold text-slate-900">${item.talhao}</h4>
+              <p class="text-xs text-slate-600 mt-1 font-medium">${item.summary}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100">
+              <button onclick="loadRecordToEditor('${item.id}')"
+                class="flex-1 py-2 px-3 rounded-xl bg-agro-700 hover:bg-agro-800 text-white text-xs font-bold transition">
+                Abrir no Painel
+              </button>
+              <button onclick="exportHistoryItemWhatsApp('${item.id}')"
+                class="py-2 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-agro-900 border border-emerald-300 text-xs font-bold transition">
+                WhatsApp
+              </button>
+              <button onclick="deleteHistoryItem('${item.id}')"
+                class="py-2 px-3 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold transition">
+                Excluir
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. EXPORTAÇÃO DE LAUDO TÉCNICO FORMATADO PARA WHATSAPP / TEXTO
+    // -------------------------------------------------------------------------
+    function buildFoliarWhatsAppText(data) {
+      const v = data.values;
+      const stdGroup = FOLIAR_STANDARDS[data.cultura] || FOLIAR_STANDARDS.cafe_alta;
+      const stdName = stdGroup.name;
+      const nkIdealText = stdGroup.nkIdeal ? stdGroup.nkIdeal.text : '1,15–1,45';
+      const nk = (v.N && v.K) ? (v.N / v.K).toFixed(2) : '--';
+      const ns = (v.N && v.S) ? (v.N / v.S).toFixed(1) : '--';
+      const kmg = (v.K && v.Mg) ? (v.K / v.Mg).toFixed(1) : '--';
+
+      return `🌿 *LAUDO FOLIAR - AGRONUTRI LAB*\n` +
+             `📍 *Talhão:* ${data.talhao} (${data.cultivar})\n` +
+             `🌱 *Perfil:* ${stdName}\n` +
+             `🎯 *Carga Alvo:* ${data.prod} sc/ha | 📅 ${data.data}\n\n` +
+             `*MACRONUTRIENTES (g/kg):*\n` +
+             `• N: ${v.N ?? '-'} | P: ${v.P ?? '-'} | K: ${v.K ?? '-'}\n` +
+             `• Ca: ${v.Ca ?? '-'} | Mg: ${v.Mg ?? '-'} | S: ${v.S ?? '-'}\n\n` +
+             `*MICRONUTRIENTES (mg/kg):*\n` +
+             `• B: ${v.B ?? '-'} | Zn: ${v.Zn ?? '-'} | Cu: ${v.Cu ?? '-'}\n` +
+             `• Fe: ${v.Fe ?? '-'} | Mn: ${v.Mn ?? '-'}\n\n` +
+             `⚖️ *RELAÇÕES CRÍTICAS:*\n` +
+             `• N/K: ${nk} (ideal ${nkIdealText})\n` +
+             `• N/S: ${ns} (ideal 13,0–16,0)\n` +
+             `• K/Mg: ${kmg} (ideal 4,5–6,5)\n\n` +
+             `_Gerado via AgroNutri Lab_`;
+    }
+
+    function buildSoilWhatsAppText(s, calc) {
+      const lm = calc.allLimingMethods;
+      const gm = calc.allGypsumMethods;
+      return `🌱 *LAUDO DE SOLO ALTA PRODUTIVIDADE - AGRONUTRI LAB*\n` +
+             `📍 *Talhão:* ${s.talhao} (${s.prof} cm)\n` +
+             `🧱 *Textura/Tampão:* ${s.argila}% Argila | P-rem: ${s.prem || '-'} mg/L\n\n` +
+             `📊 *COMPLEXO SORTIVO & EQUILÍBRIO:*\n` +
+             `• pH (${s.phType}): ${s.ph} | M.O.: ${s.mo} dag/kg\n` +
+             `• P: ${s.P} mg/dm³ | K: ${s.K} mg/dm³ (${calc.K_cmolc.toFixed(2)} cmolc)\n` +
+             `• Ca²⁺: ${s.Ca} | Mg²⁺: ${s.Mg} | Al³⁺: ${s.Al} cmolc/dm³\n` +
+             `• SB: ${calc.SB.toFixed(2)} | CTC (T): ${calc.T.toFixed(2)} cmolc/dm³\n` +
+             `• *V% Atual:* ${calc.V1.toFixed(1)}% (Meta: ${s.V2}%) | *m%:* ${calc.m.toFixed(1)}%\n\n` +
+             `🚜 *RECOMENDAÇÃO PRINCIPAL (${s.prod} sc/ha):*\n` +
+             `• *Calagem (${calc.selectedLiming.short}):* ${calc.NC.toFixed(2)} t/ha (PRNT ${s.PRNT}% | Fator ${s.pFactor})\n` +
+             `• *Gessagem (${calc.selectedGypsum.short}):* ${(calc.NG / 1000).toFixed(2)} t/ha (${calc.NG} kg/ha)\n\n` +
+             `📐 *COMPARATIVO MÉTODOS DE CALAGEM (t/ha):*\n` +
+             `• V% (IAC): ${lm.v_bases.val.toFixed(2)} | 5ª Aprox MG (Al+Ca/Mg): ${lm.mg_al_camg.val.toFixed(2)} | Ve% MG: ${lm.ve_efetiva.val.toFixed(2)} | Albrecht: ${lm.albrecht.val.toFixed(2)} | SMP/pH 6,2: ${lm.smp_estimado.val.toFixed(2)}\n\n` +
+             `📐 *COMPARATIVO MÉTODOS DE GESSAGEM (t/ha):*\n` +
+             `• Argila×50: ${(gm.argila_50.val/1000).toFixed(2)} | P-rem MG: ${(gm.prem_mg.val/1000).toFixed(2)} | Vitti Ca²⁺: ${(gm.ca_subsolo.val/1000).toFixed(2)} | Caires V%50: ${(gm.v_subsolo.val/1000).toFixed(2)} | Enxofre: ${(gm.enxofre_balanco.val/1000).toFixed(2)}\n\n` +
+             `🌾 *Adubação Anual:* ${calc.recN} kg N | ${calc.recP2O5} kg P₂O₅ | ${calc.recK2O} kg K₂O | ${calc.recS} kg S | ${calc.recB.toFixed(1)} kg B | ${calc.recZn.toFixed(1)} kg Zn /ha\n\n` +
+             `_Gerado via AgroNutri Lab — Alta Produtividade_`;
+    }
+
+    function exportCurrentReportWhatsApp(type) {
+      if (type === 'foliar') {
+        const text = buildFoliarWhatsAppText(getFoliarInputs());
+        copyTextToClipboard(text);
+      } else {
+        const s = getSoilInputs();
+        const calc = recalculateSoil();
+        const text = buildSoilWhatsAppText(s, calc);
+        copyTextToClipboard(text);
+      }
+    }
+
+    function exportHistoryItemWhatsApp(id) {
+      const item = getHistory().find(x => x.id === id);
+      if (!item) return;
+      if (item.type === 'foliar') {
+        copyTextToClipboard(buildFoliarWhatsAppText(item.payload));
+      } else {
+        const calc = computeSoilMetrics(item.payload, getSelectedProfileKey());
+        copyTextToClipboard(buildSoilWhatsAppText(item.payload, calc));
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. EXPORTAÇÃO COMPLETA EM CSV (COMPATÍVEL COM EXCEL / GOOGLE SHEETS)
+    // -------------------------------------------------------------------------
+    function formatCSVCell(val) {
+      if (val === null || val === undefined) return '';
+      if (typeof val === 'number') {
+        if (!isFinite(val)) return '';
+        return String(val).replace('.', ',');
+      }
+      const str = String(val).replace(/"/g, '""');
+      return `"${str}"`;
+    }
+
+    function downloadCSVFile(headers, rows, filename) {
+      const csvLines = [
+        headers.map(formatCSVCell).join(';'),
+        ...rows.map(row => row.map(formatCSVCell).join(';'))
+      ];
+      const content = '\uFEFF' + csvLines.join('\r\n');
+      triggerDownloadOrFallback(content, 'text/csv;charset=utf-8;', filename, `Exportação CSV (${filename})`);
+    }
+
+    function makeAsciiBar(pct, maxPct = 150) {
+      if (!pct || pct <= 0) return '';
+      const blocks = Math.max(1, Math.min(12, Math.round((pct / maxPct) * 12)));
+      return '█'.repeat(blocks) + '░'.repeat(12 - blocks) + ` (${pct}%)`;
+    }
+
+    function buildFoliarCSVRow(data) {
+      const stdGroup = FOLIAR_STANDARDS[data.cultura] || FOLIAR_STANDARDS.cafe_alta;
+      const v = data.values;
+      const keys = ['N', 'P', 'K', 'Ca', 'Mg', 'S', 'B', 'Zn', 'Fe', 'Mn', 'Cu'];
+      const classified = keys.map(k => classifyFoliarNutrient(v[k], stdGroup.nutrients[k], data.estadio));
+      const statuses = classified.map(c => c.status);
+      const graficoResumo = keys.map((k, idx) => `${k}:${makeAsciiBar(classified[idx].pct)}`).join(' | ');
+      const nk = (v.N && v.K) ? +(v.N / v.K).toFixed(2) : '';
+      const ns = (v.N && v.S) ? +(v.N / v.S).toFixed(2) : '';
+      const kmg = (v.K && v.Mg) ? +(v.K / v.Mg).toFixed(2) : '';
+      const camg = (v.Ca && v.Mg) ? +(v.Ca / v.Mg).toFixed(2) : '';
+      const femn = (v.Fe && v.Mn) ? +(v.Fe / v.Mn).toFixed(2) : '';
+      const pzn = (v.P && v.Zn) ? Math.round((v.P * 1000) / v.Zn) : '';
+      const parecerTecnico = computeFoliarDiagnosticsPlain(data);
+
+      return [
+        'Foliar',
+        data.data,
+        data.talhao,
+        data.cultivar,
+        stdGroup.name,
+        data.estadio,
+        data.prod,
+        v.N, statuses[0],
+        v.P, statuses[1],
+        v.K, statuses[2],
+        v.Ca, statuses[3],
+        v.Mg, statuses[4],
+        v.S, statuses[5],
+        v.B, statuses[6],
+        v.Zn, statuses[7],
+        v.Fe, statuses[8],
+        v.Mn, statuses[9],
+        v.Cu, statuses[10],
+        nk, ns, kmg, camg, femn, pzn,
+        graficoResumo,
+        parecerTecnico
+      ];
+    }
+
+    const FOLIAR_CSV_HEADERS = [
+      'Tipo_Analise', 'Data', 'Talhao', 'Cultivar', 'Perfil_Cultura', 'Estadio_Fenologico', 'Carga_Alvo_sc_ha',
+      'N_g_kg', 'Status_N', 'P_g_kg', 'Status_P', 'K_g_kg', 'Status_K',
+      'Ca_g_kg', 'Status_Ca', 'Mg_g_kg', 'Status_Mg', 'S_g_kg', 'Status_S',
+      'B_mg_kg', 'Status_B', 'Zn_mg_kg', 'Status_Zn', 'Fe_mg_kg', 'Status_Fe',
+      'Mn_mg_kg', 'Status_Mn', 'Cu_mg_kg', 'Status_Cu',
+      'Relacao_N_K', 'Relacao_N_S', 'Relacao_K_Mg', 'Relacao_Ca_Mg', 'Relacao_Fe_Mn', 'Relacao_P_Zn',
+      'Grafico_Suficiencia_Visual',
+      'Parecer_Tecnico_e_Manejo_Recomendado'
+    ];
+
+    function exportCurrentFoliarCSV() {
+      const data = getFoliarInputs();
+      const safeName = data.talhao.replace(/[^a-zA-Z0-9_-]/g, '_');
+      downloadCSVFile(FOLIAR_CSV_HEADERS, [buildFoliarCSVRow(data)], `AgroNutri_Foliar_${safeName}.csv`);
+    }
+
+    function computeSoilGuidancePlain(s, c, profileKey) {
+      const caMgStr = c.caMgRatio !== null ? c.caMgRatio.toFixed(1) : '--';
+      const lm = c.allLimingMethods;
+      const gm = c.allGypsumMethods;
+      let calcNote = '';
+      if (c.NC <= 0.1) {
+        calcNote = `[${c.selectedLiming.name}] Calagem dispensada (${c.selectedLiming.desc}).`;
+      } else if (s.Mg < 0.9 || (s.Mg > 0 && (s.Ca / s.Mg) > 4.2)) {
+        calcNote = `[${c.selectedLiming.name}] Aplicar ${c.NC.toFixed(2)} t/ha de Calcário DOLOMÍTICO (MgO > 12%) para elevar Mg2+ e equilibrar Ca/Mg (atual ${caMgStr}).`;
+      } else if (s.Mg > 0 && (s.Ca / s.Mg) < 2.2) {
+        calcNote = `[${c.selectedLiming.name}] Aplicar ${c.NC.toFixed(2)} t/ha de Calcário CALCÍTICO (MgO < 5%) pois Mg já está elevado frente a Ca.`;
+      } else {
+        calcNote = `[${c.selectedLiming.name}] Aplicar ${c.NC.toFixed(2)} t/ha de Calcário MAGNESIANO ou DOLOMÍTICO (${c.selectedLiming.desc}).`;
+      }
+
+      let gessoNote = '';
+      if (c.needsGypsumSubsoil) {
+        gessoNote = `[${c.selectedGypsum.name}] Gessagem ESSENCIAL (${(c.NG / 1000).toFixed(2)} t/ha): subsolo limitante (Ca ${s.Ca}, Al ${s.Al}, m% ${c.m.toFixed(0)}%).`;
+      } else if (c.needsGypsumTopsoil) {
+        gessoNote = `[${c.selectedGypsum.name}] Gessagem INDICADA (${(c.NG / 1000).toFixed(2)} t/ha): suprir S-SO4 (atual ${s.S} mg/dm3) e carrear Ca2+ em profundidade.`;
+      } else {
+        gessoNote = `[${c.selectedGypsum.name}] Perfil condicionado (${(c.NG / 1000).toFixed(2)} t/ha - ${c.selectedGypsum.desc}).`;
+      }
+
+      const compMethods = `Comparativo Calagem (t/ha): V%=${lm.v_bases.val.toFixed(2)}, 5aAproxMG=${lm.mg_al_camg.val.toFixed(2)}, Ve%=${lm.ve_efetiva.val.toFixed(2)}, Albrecht=${lm.albrecht.val.toFixed(2)}, SMP=${lm.smp_estimado.val.toFixed(2)} | Comparativo Gessagem (t/ha): Argila50=${(gm.argila_50.val/1000).toFixed(2)}, PremMG=${(gm.prem_mg.val/1000).toFixed(2)}, VittiCa=${(gm.ca_subsolo.val/1000).toFixed(2)}, CairesV50=${(gm.v_subsolo.val/1000).toFixed(2)}, Enxofre=${(gm.enxofre_balanco.val/1000).toFixed(2)}`;
+
+      const parcNote = profileKey === 'cafe_super'
+        ? `Manejo Fertirrigado: parcelar N, K2O e Boro semanalmente/quinzenalmente de Set a Abr; aplicar P2O5 no início das águas.`
+        : profileKey === 'cafe_baixa'
+        ? `Manejo Bienal / Baixa Carga: parcelar N e K2O em 3 coberturas (Out, Dez, Fev), evitando excesso de K2O de exportação e priorizando B e Zn para a próxima safra.`
+        : `Manejo de Alta Carga: parcelar N e K2O em 4 coberturas (Out, Dez, Jan, Mar); aplicar P2O5, B e Zn na 1ª parcela (Out/Nov) e complementar micros via foliar.`;
+
+      return `${calcNote} | ${gessoNote} | ${compMethods} | ${parcNote}`;
+    }
+
+    const SOIL_CSV_HEADERS = [
+      'Tipo_Analise', 'Talhao', 'Profundidade_cm', 'Argila_pct', 'P_rem_mg_L', 'Classe_Tampao', 'Meta_Prod_sc_ha',
+      'Tipo_pH', 'pH', 'pH_H2O_Equiv', 'MO_dag_kg',
+      'P_Mehlich_mg_dm3', 'Classificacao_P', 'K_mg_dm3', 'K_cmolc_dm3', 'Classificacao_K',
+      'Ca_cmolc_dm3', 'Classificacao_Ca', 'Mg_cmolc_dm3', 'Classificacao_Mg',
+      'Al_cmolc_dm3', 'H_Al_cmolc_dm3', 'S_SO4_mg_dm3', 'Classificacao_S',
+      'B_mg_dm3', 'Classificacao_B', 'Zn_mg_dm3', 'Classificacao_Zn',
+      'Fe_mg_dm3', 'Mn_mg_dm3', 'Cu_mg_dm3', 'Classificacao_Cu',
+      'SB_cmolc_dm3', 'CTC_Efetiva_t', 'CTC_pH7_T', 'V_Atual_pct', 'V_Meta_pct', 'Sat_Al_m_pct',
+      'Ca_na_CTC_pct', 'Mg_na_CTC_pct', 'K_na_CTC_pct', 'Relacao_Ca_Mg', 'Relacao_Ca_K', 'Relacao_Mg_K',
+      'PRNT_pct', 'Fator_Profundidade', 'Metodo_Calagem_Sel', 'Calagem_Principal_t_ha',
+      'Calagem_V_bases_t_ha', 'Calagem_5Aprox_MG_t_ha', 'Calagem_Ve_Efetiva_t_ha', 'Calagem_Albrecht_t_ha', 'Calagem_SMP_Est_t_ha',
+      'Metodo_Gessagem_Sel', 'Gessagem_Principal_t_ha', 'Gessagem_Principal_kg_ha',
+      'Gessagem_Argila50_t_ha', 'Gessagem_Prem_MG_t_ha', 'Gessagem_Vitti_Ca_t_ha', 'Gessagem_Caires_V50_t_ha', 'Gessagem_Enxofre_t_ha',
+      'Rec_N_kg_ha', 'Rec_P2O5_kg_ha', 'Rec_K2O_kg_ha', 'Rec_S_kg_ha', 'Rec_B_kg_ha', 'Rec_Zn_kg_ha',
+      'Grafico_Equilibrio_CTC_Visual',
+      'Parecer_Tecnico_e_Manejo_Recomendado'
+    ];
+
+    function buildSoilCSVRow(s, profileKey) {
+      const c = computeSoilMetrics(s, profileKey);
+      const lm = c.allLimingMethods;
+      const gm = c.allGypsumMethods;
+      const parecerSolo = computeSoilGuidancePlain(s, c, profileKey);
+      return [
+        'Solo', s.talhao, s.prof, s.argila, s.prem, c.clay.label, s.prod,
+        s.phType, s.ph, +c.phH2OEquiv.toFixed(2), s.mo,
+        s.P, c.pClass.label, s.K, +c.K_cmolc.toFixed(3), c.kClass.label,
+        s.Ca, c.caClass.label, s.Mg, c.mgClass.label,
+        s.Al, s.HAl, s.S, c.sClass.label,
+        s.B, c.bClass.label, s.Zn, c.znClass.label,
+        s.Fe, s.Mn, s.Cu, c.cuClass.label,
+        +c.SB.toFixed(2), +c.t.toFixed(2), +c.T.toFixed(2), +c.V1.toFixed(1), s.V2, +c.m.toFixed(1),
+        +c.pctCa.toFixed(1), +c.pctMg.toFixed(1), +c.pctK.toFixed(1),
+        c.caMgRatio !== null ? +c.caMgRatio.toFixed(2) : '',
+        c.caKRatio !== null ? +c.caKRatio.toFixed(2) : '',
+        c.mgKRatio !== null ? +c.mgKRatio.toFixed(2) : '',
+        s.PRNT, s.pFactor, c.selectedLiming.name, +c.NC.toFixed(2),
+        +lm.v_bases.val.toFixed(2), +lm.mg_al_camg.val.toFixed(2), +lm.ve_efetiva.val.toFixed(2), +lm.albrecht.val.toFixed(2), +lm.smp_estimado.val.toFixed(2),
+        c.selectedGypsum.name, +(c.NG / 1000).toFixed(2), c.NG,
+        +(gm.argila_50.val / 1000).toFixed(2), +(gm.prem_mg.val / 1000).toFixed(2), +(gm.ca_subsolo.val / 1000).toFixed(2), +(gm.v_subsolo.val / 1000).toFixed(2), +(gm.enxofre_balanco.val / 1000).toFixed(2),
+        c.recN, c.recP2O5, c.recK2O, c.recS, +c.recB.toFixed(1), +c.recZn.toFixed(1),
+        `V%:${makeAsciiBar(Math.round(c.V1), 100)} | Ca/T:${c.pctCa.toFixed(1)}% | Mg/T:${c.pctMg.toFixed(1)}% | K/T:${c.pctK.toFixed(1)}%`,
+        parecerSolo
+      ];
+    }
+
+    function exportCurrentSoilCSV() {
+      const s = getSoilInputs();
+      const safeName = s.talhao.replace(/[^a-zA-Z0-9_-]/g, '_');
+      downloadCSVFile(SOIL_CSV_HEADERS, [buildSoilCSVRow(s, getSelectedProfileKey())], `AgroNutri_Solo_${safeName}.csv`);
+    }
+
+    function exportAllHistoryCSV() {
+      const list = getHistory();
+      if (list.length === 0) {
+        const fData = getFoliarInputs();
+        const sData = getSoilInputs();
+        const profKey = getSelectedProfileKey();
+        const unifiedHeaders = [
+          'Categoria', 'ID_ou_Data', 'Talhao', 'Cultura_ou_Prof', 'Meta_sc_ha',
+          'N_ou_pH', 'P_Foliar_ou_Solo', 'K_Foliar_ou_Solo', 'Ca', 'Mg', 'S', 'B', 'Zn', 'Fe', 'Mn', 'Cu',
+          'SB', 'CTC_T', 'V_Atual_pct', 'V_Meta_pct', 'm_pct',
+          'Calagem_t_ha', 'Gessagem_t_ha', 'Rec_N_kg_ha', 'Rec_P2O5_kg_ha', 'Rec_K2O_kg_ha', 'Rec_S_kg_ha', 'Rec_B_kg_ha', 'Rec_Zn_kg_ha',
+          'Rel_N_K', 'Rel_N_S', 'Rel_K_Mg', 'Parecer_Tecnico_e_Manejo_Recomendado'
+        ];
+        const sCalc = computeSoilMetrics(sData, profKey);
+        const fv = fData.values;
+        const rows = [
+          [
+            'Foliar (Atual)', fData.data, fData.talhao, (FOLIAR_STANDARDS[fData.cultura] || FOLIAR_STANDARDS.cafe_alta).name, fData.prod,
+            fv.N, fv.P, fv.K, fv.Ca, fv.Mg, fv.S, fv.B, fv.Zn, fv.Fe, fv.Mn, fv.Cu,
+            '', '', '', '', '', '', '', '', '', '', '', '', '',
+            (fv.N && fv.K) ? +(fv.N / fv.K).toFixed(2) : '',
+            (fv.N && fv.S) ? +(fv.N / fv.S).toFixed(2) : '',
+            (fv.K && fv.Mg) ? +(fv.K / fv.Mg).toFixed(2) : '',
+            computeFoliarDiagnosticsPlain(fData)
+          ],
+          [
+            'Solo (Atual)', new Date().toISOString().split('T')[0], sData.talhao, `${sData.prof} cm (${sData.argila}% argila)`, sData.prod,
+            sData.ph, sData.P, sData.K, sData.Ca, sData.Mg, sData.S, sData.B, sData.Zn, sData.Fe, sData.Mn, sData.Cu,
+            +sCalc.SB.toFixed(2), +sCalc.T.toFixed(2), +sCalc.V1.toFixed(1), sData.V2, +sCalc.m.toFixed(1),
+            +sCalc.NC.toFixed(2), +(sCalc.NG / 1000).toFixed(2), sCalc.recN, sCalc.recP2O5, sCalc.recK2O, sCalc.recS, +sCalc.recB.toFixed(1), +sCalc.recZn.toFixed(1),
+            '', '', '',
+            computeSoilGuidancePlain(sData, sCalc, profKey)
+          ]
+        ];
+        downloadCSVFile(unifiedHeaders, rows, `AgroNutri_Completo_Atual_${new Date().toISOString().split('T')[0]}.csv`);
+        return;
+      }
+
+      const unifiedHeaders = [
+        'ID', 'Categoria', 'Data_Registro', 'Talhao', 'Detalhes_Cultura_Perfil', 'Meta_sc_ha',
+        'N_ou_pH', 'P', 'K', 'Ca', 'Mg', 'S', 'B', 'Zn', 'Fe', 'Mn', 'Cu',
+        'SB_cmolc', 'CTC_T_cmolc', 'V_Atual_pct', 'V_Meta_pct', 'Sat_Al_m_pct',
+        'Calagem_NC_t_ha', 'Gessagem_NG_t_ha', 'Rec_N_kg_ha', 'Rec_P2O5_kg_ha', 'Rec_K2O_kg_ha', 'Rec_S_kg_ha', 'Rec_B_kg_ha', 'Rec_Zn_kg_ha',
+        'Relacao_N_K', 'Relacao_N_S', 'Relacao_K_Mg', 'Resumo_Diagnostico', 'Parecer_Tecnico_e_Manejo_Recomendado'
+      ];
+
+      const profKey = getSelectedProfileKey();
+      const rows = list.map(item => {
+        if (item.type === 'foliar') {
+          const d = item.payload;
+          const fv = d.values || {};
+          const stdName = (FOLIAR_STANDARDS[d.cultura] || FOLIAR_STANDARDS.cafe_alta).name;
+          return [
+            item.id, 'Foliar', d.data || item.createdAt, d.talhao, `${stdName} (${d.estadio})`, d.prod,
+            fv.N, fv.P, fv.K, fv.Ca, fv.Mg, fv.S, fv.B, fv.Zn, fv.Fe, fv.Mn, fv.Cu,
+            '', '', '', '', '', '', '', '', '', '', '', '', '',
+            (fv.N && fv.K) ? +(fv.N / fv.K).toFixed(2) : '',
+            (fv.N && fv.S) ? +(fv.N / fv.S).toFixed(2) : '',
+            (fv.K && fv.Mg) ? +(fv.K / fv.Mg).toFixed(2) : '',
+            item.summary,
+            computeFoliarDiagnosticsPlain(d)
+          ];
+        } else {
+          const s = item.payload;
+          const sc = computeSoilMetrics(s, profKey);
+          return [
+            item.id, 'Solo', item.createdAt, s.talhao, `Prof ${s.prof} cm | Argila ${s.argila}% | P-rem ${s.prem || '-'}`, s.prod,
+            s.ph, s.P, s.K, s.Ca, s.Mg, s.S, s.B, s.Zn, s.Fe, s.Mn, s.Cu,
+            +sc.SB.toFixed(2), +sc.T.toFixed(2), +sc.V1.toFixed(1), s.V2, +sc.m.toFixed(1),
+            +sc.NC.toFixed(2), +(sc.NG / 1000).toFixed(2), sc.recN, sc.recP2O5, sc.recK2O, sc.recS, +sc.recB.toFixed(1), +sc.recZn.toFixed(1),
+            '', '', '',
+            item.summary,
+            computeSoilGuidancePlain(s, sc, profKey)
+          ];
+        }
+      });
+
+      downloadCSVFile(unifiedHeaders, rows, `AgroNutri_Historico_Completo_${new Date().toISOString().split('T')[0]}.csv`);
+    }
+
+
+    // -------------------------------------------------------------------------
+    // 7B. EXPORTAÇÃO DE LAUDO TÉCNICO COMPLETO COM GRÁFICOS SVG (HTML)
+    // -------------------------------------------------------------------------
+    function buildFoliarSVGChart(data) {
+      const stdGroup = FOLIAR_STANDARDS[data.cultura] || FOLIAR_STANDARDS.cafe_alta;
+      const keys = ['N', 'P', 'K', 'Ca', 'Mg', 'S', 'B', 'Zn', 'Fe', 'Mn', 'Cu'];
+      const rowH = 26;
+      const h = keys.length * rowH + 34;
+      let rowsSvg = '';
+      keys.forEach((k, i) => {
+        const val = data.values[k];
+        const res = classifyFoliarNutrient(val, stdGroup.nutrients[k], data.estadio);
+        const y = 26 + i * rowH;
+        const barW = Math.min(340, Math.round((res.pct / 150) * 340));
+        rowsSvg += `
+          <text x="8" y="${y + 14}" font-size="11" font-weight="700" fill="#0f172a">${k}</text>
+          <rect x="44" y="${y + 2}" width="340" height="16" rx="4" fill="#f1f5f9" stroke="#cbd5e1"/>
+          <rect x="${44 + Math.round(340 * 0.566)}" y="${y + 2}" width="${Math.round(340 * 0.20)}" height="16" fill="#10b981" fill-opacity="0.22"/>
+          <rect x="44" y="${y + 2}" width="${barW}" height="16" rx="4" fill="${res.barColor}"/>
+          <text x="394" y="${y + 14}" font-size="11" font-weight="700" fill="#334155">${val !== null ? val + ' ' + stdGroup.nutrients[k].unit + ' (' + res.pct + '%) - ' + res.status : 'Sem dado'}</text>
+        `;
+      });
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 640 ${h}" style="max-width:640px;font-family:Arial,sans-serif;">
+        <text x="44" y="14" font-size="10" font-weight="700" fill="#047857">Faixa verde = 85% a 115% (Ideal Alta Produtividade)</text>
+        ${rowsSvg}
+      </svg>`;
+    }
+
+    function buildSoilSVGChart(s, c) {
+      const w = 560;
+      const caW = Math.round((c.pctCa / 100) * w);
+      const mgW = Math.round((c.pctMg / 100) * w);
+      const kW = Math.round((c.pctK / 100) * w);
+      const halW = Math.max(0, w - caW - mgW - kW);
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 600 95" style="max-width:600px;font-family:Arial,sans-serif;">
+        <text x="10" y="16" font-size="11" font-weight="700" fill="#0f172a">Equilíbrio de Cátions na CTC Total (T = ${c.T.toFixed(2)} cmolc/dm³ | V% = ${c.V1.toFixed(1)}%)</text>
+        <rect x="10" y="26" width="${caW}" height="26" fill="#059669"/>
+        <rect x="${10 + caW}" y="26" width="${mgW}" height="26" fill="#14b8a6"/>
+        <rect x="${10 + caW + mgW}" y="26" width="${kW}" height="26" fill="#f59e0b"/>
+        <rect x="${10 + caW + mgW + kW}" y="26" width="${halW}" height="26" fill="#94a3b8"/>
+        <text x="10" y="70" font-size="11" font-weight="700" fill="#065f46">Ca/T: ${c.pctCa.toFixed(1)}% (45-55%)</text>
+        <text x="165" y="70" font-size="11" font-weight="700" fill="#0f766e">Mg/T: ${c.pctMg.toFixed(1)}% (12-18%)</text>
+        <text x="320" y="70" font-size="11" font-weight="700" fill="#b45309">K/T: ${c.pctK.toFixed(1)}% (3,5-5%)</text>
+        <text x="465" y="70" font-size="11" font-weight="700" fill="#475569">H+Al: ${c.pctHAl.toFixed(1)}%</text>
+      </svg>`;
+    }
+
+    function downloadVisualReport(mode) {
+      const fData = getFoliarInputs();
+      const sData = getSoilInputs();
+      const profKey = getSelectedProfileKey();
+      const stdGroup = FOLIAR_STANDARDS[fData.cultura] || FOLIAR_STANDARDS.cafe_alta;
+      const sCalc = computeSoilMetrics(sData, profKey);
+      const todayStr = new Date().toLocaleDateString('pt-BR');
+
+      let foliarBlock = '';
+      if (mode === 'foliar' || mode === 'completo') {
+        const keys = ['N', 'P', 'K', 'Ca', 'Mg', 'S', 'B', 'Zn', 'Fe', 'Mn', 'Cu'];
+        const rows = keys.map(k => {
+          const val = fData.values[k];
+          const std = stdGroup.nutrients[k];
+          const res = classifyFoliarNutrient(val, std, fData.estadio);
+          return `<tr><td><strong>${std.label}</strong></td><td>${val !== null ? val + ' ' + std.unit : '--'}</td><td>${res.min} – ${res.max} ${std.unit}</td><td>${res.status}</td></tr>`;
+        }).join('');
+        foliarBlock = `
+          <div class="box">
+            <h2>1. Laudo de Análise Foliar — ${fData.talhao}</h2>
+            <p class="meta">Cultivar: ${fData.cultivar} | Perfil: ${stdGroup.name} | Estádio: ${fData.estadio} | Meta: ${fData.prod} sc/ha | Data: ${fData.data}</p>
+            <h3>Gráfico de Suficiência Nutricional (%)</h3>
+            ${buildFoliarSVGChart(fData)}
+            <table><thead><tr><th>Nutriente</th><th>Teor</th><th>Faixa Ideal</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>
+            <div class="parecer"><strong>Parecer Técnico Foliar:</strong><br>${computeFoliarDiagnosticsPlain(fData)}</div>
+          </div>`;
+      }
+
+      let soilBlock = '';
+      if (mode === 'solo' || mode === 'completo') {
+        const lm = sCalc.allLimingMethods;
+        const gm = sCalc.allGypsumMethods;
+        soilBlock = `
+          <div class="box">
+            <h2>${mode === 'completo' ? '2.' : '1.'} Laudo de Análise de Solo — ${sData.talhao}</h2>
+            <p class="meta">Profundidade: ${sData.prof} cm | Argila: ${sData.argila}% | P-rem: ${sData.prem || '-'} mg/L | Meta: ${sData.prod} sc/ha</p>
+            <h3>Gráfico de Equilíbrio da CTC Total (T)</h3>
+            ${buildSoilSVGChart(sData, sCalc)}
+            <table>
+              <thead><tr><th>pH (${sData.phType})</th><th>M.O.</th><th>P Mehlich</th><th>K</th><th>Ca²⁺</th><th>Mg²⁺</th><th>Al³⁺</th><th>H+Al</th><th>SB</th><th>CTC (T)</th><th>V% Atual / Meta</th><th>m%</th></tr></thead>
+              <tbody><tr><td>${sData.ph}</td><td>${sData.mo}</td><td>${sData.P}</td><td>${sData.K}</td><td>${sData.Ca}</td><td>${sData.Mg}</td><td>${sData.Al}</td><td>${sData.HAl}</td><td>${sCalc.SB.toFixed(2)}</td><td>${sCalc.T.toFixed(2)}</td><td>${sCalc.V1.toFixed(1)}% / ${sData.V2}%</td><td>${sCalc.m.toFixed(1)}%</td></tr></tbody>
+            </table>
+            <table>
+              <thead><tr><th>Calagem Principal (${sCalc.selectedLiming.short})</th><th>Gessagem Principal (${sCalc.selectedGypsum.short})</th><th>N (kg/ha)</th><th>P₂O₅ (kg/ha)</th><th>K₂O (kg/ha)</th><th>S (kg/ha)</th><th>B (kg/ha)</th><th>Zn (kg/ha)</th></tr></thead>
+              <tbody><tr><td><strong>${sCalc.NC.toFixed(2)} t/ha</strong></td><td><strong>${(sCalc.NG/1000).toFixed(2)} t/ha</strong></td><td>${sCalc.recN}</td><td>${sCalc.recP2O5}</td><td>${sCalc.recK2O}</td><td>${sCalc.recS}</td><td>${sCalc.recB.toFixed(1)}</td><td>${sCalc.recZn.toFixed(1)}</td></tr></tbody>
+            </table>
+            <p class="meta"><strong>5 Métodos Calagem (t/ha):</strong> V%=${lm.v_bases.val.toFixed(2)} | 5ª Aprox MG=${lm.mg_al_camg.val.toFixed(2)} | Ve%=${lm.ve_efetiva.val.toFixed(2)} | Albrecht=${lm.albrecht.val.toFixed(2)} | SMP=${lm.smp_estimado.val.toFixed(2)}<br>
+            <strong>5 Métodos Gessagem (t/ha):</strong> Argila×50=${(gm.argila_50.val/1000).toFixed(2)} | P-rem MG=${(gm.prem_mg.val/1000).toFixed(2)} | Vitti Ca=${(gm.ca_subsolo.val/1000).toFixed(2)} | Caires V%50=${(gm.v_subsolo.val/1000).toFixed(2)} | Enxofre=${(gm.enxofre_balanco.val/1000).toFixed(2)}</p>
+            <div class="parecer"><strong>Parecer Técnico Solo:</strong><br>${computeSoilGuidancePlain(sData, sCalc, profKey)}</div>
+          </div>`;
+      }
+
+      const reportHtml = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Laudo Técnico AgroNutri Lab</title>
+        <style>
+          body{font-family:Arial,sans-serif;color:#111827;margin:24px;background:#f8fafc;}
+          .header{background:#064e3b;color:#fff;padding:18px 22px;border-radius:12px;margin-bottom:18px;}
+          .header h1{margin:0;font-size:20px;} .header p{margin:4px 0 0;font-size:12px;color:#a7f3d0;}
+          .box{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:18px;margin-bottom:18px;}
+          h2{margin:0 0 6px;font-size:16px;color:#064e3b;} h3{margin:14px 0 6px;font-size:13px;color:#334155;}
+          .meta{font-size:12px;color:#475569;margin:0 0 10px;}
+          table{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px;}
+          th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;}
+          th{background:#f1f5f9;font-weight:700;}
+          .parecer{margin-top:12px;padding:12px;background:#ecfdf5;border:1px solid #6ee7b7;border-radius:8px;font-size:12px;line-height:1.5;}
+          @media print{body{margin:0;background:#fff;}}
+        </style></head><body>
+        <div class="header"><h1>AgroNutri Lab — Laudo Técnico Agronômico Completo</h1><p>Emitido em ${todayStr} • Alta Produtividade (5ª Aproximação MG • Procafé • IAC)</p></div>
+        ${foliarBlock}${soilBlock}
+        </body></html>`;
+
+      const fname = `Laudo_Graficos_AgroNutri_${mode}_${new Date().toISOString().split('T')[0]}.html`;
+      triggerDownloadOrFallback(reportHtml, 'text/html;charset=utf-8', fname, `Laudo Visual com Gráficos (${fname})`);
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. INICIALIZAÇÃO AO CARREGAR A PÁGINA
+    // -------------------------------------------------------------------------
+    // 7. INICIALIZAÇÃO AO CARREGAR A PÁGINA
+    // -------------------------------------------------------------------------
+    window.onload = function () {
+      if (NPK_ENV.isNPK) {
+        document.body.classList.add('npk-embedded');
+        const badge = document.getElementById('npk-env-badge');
+        if (badge) badge.textContent = 'App NPK • Offline';
+      }
+
+      const today = new Date().toISOString().split('T')[0];
+      const dateInput = document.getElementById('fol-data');
+      if (dateInput) dateInput.value = today;
+
+      if (safeStorage.getItem('agronutri_sun_mode') === '1') {
+        document.body.classList.add('sun-mode');
+        document.getElementById('sun-label').textContent = 'Modo Normal';
+      }
+
+      updateHistoryBadge();
+      loadFoliarExample();
+      loadSoilExample();
+      notifyNpkBridge('APP_READY', { version: '2.1-npk', historyCount: getHistory().length });
+    };
+  </script>
+</body>
+</html>
