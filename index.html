@@ -343,6 +343,194 @@
         }
         .print-only { display: none; }
     </style>
+    <!-- Fallback CSS 100% Offline (baixa especificidade com :where para não conflitar com Tailwind online) -->
+    <style id="offline-fallback-css">
+        :where(*, *::before, *::after) { box-sizing: border-box; }
+        :where(body) { margin: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; background: #f1f5f9; color: #0f172a; line-height: 1.45; }
+        :where(button, input, select, textarea) { font-family: inherit; }
+        :where(button) { cursor: pointer; border: 0; background: transparent; color: inherit; }
+        :where(.hidden) { display: none !important; }
+        :where(.block) { display: block; }
+        :where(.inline-block) { display: inline-block; }
+        :where(.flex) { display: flex; }
+        :where(.inline-flex) { display: inline-flex; }
+        :where(.flex-col) { flex-direction: column; }
+        :where(.flex-wrap) { flex-wrap: wrap; }
+        :where(.flex-1) { flex: 1 1 0%; }
+        :where(.shrink-0) { flex-shrink: 0; }
+        :where(.items-center) { align-items: center; }
+        :where(.items-start) { align-items: flex-start; }
+        :where(.items-end) { align-items: flex-end; }
+        :where(.justify-between) { justify-content: space-between; }
+        :where(.justify-center) { justify-content: center; }
+        :where(.justify-end) { justify-content: flex-end; }
+        :where(.justify-around) { justify-content: space-around; }
+        :where(.grid) { display: grid; }
+        :where(.grid-cols-1) { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+        :where(.grid-cols-2) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        :where(.grid-cols-3) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        :where(.col-span-full) { grid-column: 1 / -1; }
+        :where(.gap-1) { gap: 0.25rem; }
+        :where(.gap-1\.5) { gap: 0.375rem; }
+        :where(.gap-2) { gap: 0.5rem; }
+        :where(.gap-2\.5) { gap: 0.625rem; }
+        :where(.gap-3) { gap: 0.75rem; }
+        :where(.gap-3\.5) { gap: 0.875rem; }
+        :where(.gap-4) { gap: 1rem; }
+        :where(.space-y-1 > * + *) { margin-top: 0.25rem; }
+        :where(.space-y-1\.5 > * + *) { margin-top: 0.375rem; }
+        :where(.space-y-2 > * + *) { margin-top: 0.5rem; }
+        :where(.space-y-2\.5 > * + *) { margin-top: 0.625rem; }
+        :where(.space-y-3 > * + *) { margin-top: 0.75rem; }
+        :where(.space-y-3\.5 > * + *) { margin-top: 0.875rem; }
+        :where(.space-y-4 > * + *) { margin-top: 1rem; }
+        :where(.space-y-5 > * + *) { margin-top: 1.25rem; }
+        :where(.p-1) { padding: 0.25rem; }
+        :where(.p-2\.5) { padding: 0.625rem; }
+        :where(.p-3) { padding: 0.75rem; }
+        :where(.p-3\.5) { padding: 0.875rem; }
+        :where(.p-4) { padding: 1rem; }
+        :where(.p-5) { padding: 1.25rem; }
+        :where(.px-2) { padding-left: 0.5rem; padding-right: 0.5rem; }
+        :where(.px-2\.5) { padding-left: 0.625rem; padding-right: 0.625rem; }
+        :where(.px-3) { padding-left: 0.75rem; padding-right: 0.75rem; }
+        :where(.px-3\.5) { padding-left: 0.875rem; padding-right: 0.875rem; }
+        :where(.px-4) { padding-left: 1rem; padding-right: 1rem; }
+        :where(.px-5) { padding-left: 1.25rem; padding-right: 1.25rem; }
+        :where(.px-6) { padding-left: 1.5rem; padding-right: 1.5rem; }
+        :where(.py-0\.5) { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+        :where(.py-1) { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+        :where(.py-1\.5) { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+        :where(.py-2) { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+        :where(.py-2\.5) { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+        :where(.py-3) { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+        :where(.py-3\.5) { padding-top: 0.875rem; padding-bottom: 0.875rem; }
+        :where(.py-4) { padding-top: 1rem; padding-bottom: 1rem; }
+        :where(.py-5) { padding-top: 1.25rem; padding-bottom: 1.25rem; }
+        :where(.pb-28) { padding-bottom: 7rem; }
+        :where(.w-full) { width: 100%; }
+        :where(.h-10) { height: 2.5rem; }
+        :where(.h-11) { height: 2.75rem; }
+        :where(.h-12) { height: 3rem; }
+        :where(.h-64) { height: 16rem; }
+        :where(.min-h-screen) { min-height: 100vh; }
+        :where(.min-w-0) { min-width: 0; }
+        :where(.max-w-6xl) { max-width: 72rem; margin-left: auto; margin-right: auto; }
+        :where(.max-w-lg) { max-width: 32rem; }
+        :where(.max-w-md) { max-width: 28rem; }
+        :where(.max-w-sm) { max-width: 24rem; }
+        :where(.max-w-2xl) { max-width: 42rem; }
+        :where(.mx-auto) { margin-left: auto; margin-right: auto; }
+        :where(.mt-0\.5) { margin-top: 0.125rem; }
+        :where(.mt-1) { margin-top: 0.25rem; }
+        :where(.mt-2) { margin-top: 0.5rem; }
+        :where(.mb-1) { margin-bottom: 0.25rem; }
+        :where(.mb-1\.5) { margin-bottom: 0.375rem; }
+        :where(.mb-2) { margin-bottom: 0.5rem; }
+        :where(.mb-3) { margin-bottom: 0.75rem; }
+        :where(.mb-4) { margin-bottom: 1rem; }
+        :where(.rounded) { border-radius: 0.25rem; }
+        :where(.rounded-md) { border-radius: 0.375rem; }
+        :where(.rounded-lg) { border-radius: 0.5rem; }
+        :where(.rounded-xl) { border-radius: 0.75rem; }
+        :where(.rounded-2xl) { border-radius: 1rem; }
+        :where(.rounded-full) { border-radius: 9999px; }
+        :where(.border) { border: 1px solid #cbd5e1; }
+        :where(.border-2) { border: 2px solid #cbd5e1; }
+        :where(.border-t) { border-top: 1px solid #e2e8f0; }
+        :where(.border-b) { border-bottom: 1px solid #e2e8f0; }
+        :where(.border-l-4) { border-left: 4px solid #0284c7; }
+        :where(.bg-white) { background-color: #ffffff; }
+        :where(.bg-surface) { background-color: #f1f5f9; }
+        :where(.bg-slate-50) { background-color: #f8fafc; }
+        :where(.bg-slate-100) { background-color: #f1f5f9; }
+        :where(.bg-slate-200) { background-color: #e2e8f0; }
+        :where(.bg-slate-800) { background-color: #1e293b; }
+        :where(.bg-navy) { background-color: #0c4a6e; }
+        :where(.bg-water) { background-color: #0284c7; }
+        :where(.bg-ok) { background-color: #059669; }
+        :where(.bg-sky-50) { background-color: #f0f9ff; }
+        :where(.bg-sky-700) { background-color: #0369a1; }
+        :where(.bg-emerald-50) { background-color: #ecfdf5; }
+        :where(.bg-emerald-600) { background-color: #059669; }
+        :where(.bg-amber-50) { background-color: #fffbeb; }
+        :where(.bg-teal-50) { background-color: #f0fdfa; }
+        :where(.bg-red-50) { background-color: #fef2f2; }
+        :where(.bg-red-600) { background-color: #dc2626; }
+        :where(.text-white) { color: #ffffff; }
+        :where(.text-slate-900) { color: #0f172a; }
+        :where(.text-slate-800) { color: #1e293b; }
+        :where(.text-slate-700) { color: #334155; }
+        :where(.text-slate-600) { color: #475569; }
+        :where(.text-slate-500) { color: #64748b; }
+        :where(.text-slate-400) { color: #94a3b8; }
+        :where(.text-navy) { color: #0c4a6e; }
+        :where(.text-water) { color: #0284c7; }
+        :where(.text-hour) { color: #d97706; }
+        :where(.text-ok) { color: #059669; }
+        :where(.text-sky-100) { color: #e0f2fe; }
+        :where(.text-sky-200) { color: #bae6fd; }
+        :where(.text-emerald-700) { color: #047857; }
+        :where(.text-amber-900) { color: #78350f; }
+        :where(.text-teal-900) { color: #134e4a; }
+        :where(.text-red-600) { color: #dc2626; }
+        :where(.text-red-800) { color: #991b1b; }
+        :where(.text-xs) { font-size: 0.75rem; }
+        :where(.text-sm) { font-size: 0.875rem; }
+        :where(.text-base) { font-size: 1rem; }
+        :where(.text-lg) { font-size: 1.125rem; }
+        :where(.text-xl) { font-size: 1.25rem; }
+        :where(.text-2xl) { font-size: 1.5rem; }
+        :where(.text-\[10px\]) { font-size: 10px; }
+        :where(.text-\[11px\]) { font-size: 11px; }
+        :where(.font-medium) { font-weight: 500; }
+        :where(.font-semibold) { font-weight: 600; }
+        :where(.font-bold) { font-weight: 700; }
+        :where(.font-extrabold) { font-weight: 800; }
+        :where(.uppercase) { text-transform: uppercase; }
+        :where(.text-center) { text-align: center; }
+        :where(.text-right) { text-align: right; }
+        :where(.text-left) { text-align: left; }
+        :where(.shadow-sm) { box-shadow: 0 1px 2px rgba(15,23,42,0.06); }
+        :where(.shadow-md) { box-shadow: 0 4px 10px rgba(15,23,42,0.08); }
+        :where(.shadow-xl) { box-shadow: 0 12px 28px rgba(15,23,42,0.14); }
+        :where(.overflow-hidden) { overflow: hidden; }
+        :where(.overflow-x-auto) { overflow-x: auto; }
+        :where(.overflow-y-auto) { overflow-y: auto; }
+        :where(.sticky) { position: sticky; }
+        :where(.fixed) { position: fixed; }
+        :where(.relative) { position: relative; }
+        :where(.top-0) { top: 0; }
+        :where(.bottom-0) { bottom: 0; }
+        :where(.inset-0) { inset: 0; }
+        :where(.inset-x-0) { left: 0; right: 0; }
+        :where(.z-30) { z-index: 30; }
+        :where(.z-50) { z-index: 50; }
+        :where(.modal-overlay) { background: rgba(15,23,42,0.6); }
+        :where(.table) { width: 100%; border-collapse: collapse; }
+        :where(aside.hidden) { display: none !important; }
+        @media (min-width: 640px) {
+            :where(.sm\:flex) { display: flex; }
+            :where(.sm\:flex-row) { flex-direction: row; }
+            :where(.sm\:grid-cols-2) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            :where(.sm\:grid-cols-3) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+        @media (min-width: 768px) {
+            :where(aside.md\:flex) { display: flex !important; width: 16rem; position: fixed; top: 0; bottom: 0; left: 0; flex-direction: column; }
+            :where(.md\:hidden) { display: none !important; }
+            :where(.md\:block) { display: block; }
+            :where(.md\:ml-64) { margin-left: 16rem; }
+            :where(.md\:flex-row) { flex-direction: row; }
+            :where(.md\:grid-cols-2) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            :where(.md\:grid-cols-3) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+        @media (min-width: 1024px) {
+            :where(.lg\:grid-cols-2) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            :where(.lg\:grid-cols-3) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            :where(.lg\:grid-cols-4) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+            :where(.lg\:grid-cols-5) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+        }
+    </style>
 </head>
 <body class="bg-surface text-slate-900 min-h-screen flex flex-col md:flex-row">
 
@@ -417,7 +605,7 @@
         <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-5">
 
             <div id="offline-banner" class="hidden no-print" style="background:#fef3c7;border:1px solid #f59e0b;color:#78350f;padding:12px 16px;border-radius:12px;font-size:13px;">
-                <strong>Modo sem internet detectado:</strong> os recursos visuais externos (Tailwind/ícones/gráficos) não carregaram, mas você pode registrar, salvar e exportar leituras normalmente.
+                <strong>Modo offline ativo:</strong> usando layout CSS e gráficos nativos embutidos. Registre, salve, exporte CSV/JSON e imprima/salve PDF normalmente.
             </div>
 
             <div id="demo-banner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm no-print">
@@ -2767,8 +2955,59 @@
             safeIcons();
         }
 
+        function drawNativeBarChart(canvas, labels, data, colors) {
+            if (!canvas) return;
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const w = Math.max(280, Math.floor(rect.width || 420));
+            const h = Math.max(200, Math.floor(rect.height || 240));
+            canvas.width = w * dpr;
+            canvas.height = h * dpr;
+            canvas.style.width = w + 'px';
+            canvas.style.height = h + 'px';
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+            ctx.clearRect(0, 0, w, h);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            const padL = 46, padR = 14, padT = 20, padB = 42;
+            const plotW = w - padL - padR;
+            const plotH = h - padT - padB;
+            const maxVal = Math.max(1, ...data.map(v => Math.abs(v)));
+            const minVal = Math.min(0, ...data);
+            const range = Math.max(1, maxVal - minVal);
+            const zeroY = padT + (maxVal / range) * plotH;
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= 4; i++) {
+                const y = padT + (plotH * i / 4);
+                ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+                const val = maxVal - (range * i / 4);
+                ctx.fillStyle = '#64748b'; ctx.font = '10px Inter, Arial, sans-serif';
+                ctx.textAlign = 'right'; ctx.fillText(val.toFixed(0), padL - 6, y + 3);
+            }
+            ctx.strokeStyle = '#94a3b8';
+            ctx.beginPath(); ctx.moveTo(padL, zeroY); ctx.lineTo(w - padR, zeroY); ctx.stroke();
+            const n = Math.max(1, labels.length);
+            const slot = plotW / n;
+            const barW = Math.min(44, Math.max(12, slot * 0.62));
+            labels.forEach((lbl, i) => {
+                const v = data[i] || 0;
+                const x = padL + i * slot + (slot - barW) / 2;
+                const barH = Math.abs(v) / range * plotH;
+                const y = v >= 0 ? zeroY - barH : zeroY;
+                ctx.fillStyle = colors[i] || '#0284c7';
+                ctx.fillRect(x, y, barW, Math.max(2, barH));
+                ctx.fillStyle = '#0f172a'; ctx.font = 'bold 10px Inter, Arial, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(String(v), x + barW / 2, v >= 0 ? y - 4 : y + barH + 11);
+                ctx.fillStyle = '#475569'; ctx.font = '10px Inter, Arial, sans-serif';
+                const shortLbl = String(lbl).length > 12 ? String(lbl).slice(0, 11) + '…' : String(lbl);
+                ctx.fillText(shortLbl, x + barW / 2, h - 18);
+            });
+        }
+
         function renderCharts(readings, eqMap) {
-            if (typeof Chart === 'undefined') return;
+            const useNativeOffline = (typeof Chart === 'undefined');
             const volLabels = [], volData = [], volColors = [], hrLabels = [], hrData = [], hrColors = [];
             const aggVol = {}, hasVol = {}, aggHr = {}, hasHr = {};
             readings.forEach(r => {
@@ -2792,6 +3031,11 @@
             if (chartHoursInstance) chartHoursInstance.destroy();
             const volCanvas = document.getElementById('chart-volume'), hrCanvas = document.getElementById('chart-hours');
             if (!volCanvas || !hrCanvas) return;
+            if (useNativeOffline) {
+                drawNativeBarChart(volCanvas, volLabels.length ? volLabels : ['Sem dados'], volData.length ? volData : [0], volColors.length ? volColors : ['#cbd5e1']);
+                drawNativeBarChart(hrCanvas, hrLabels.length ? hrLabels : ['Sem dados'], hrData.length ? hrData : [0], hrColors.length ? hrColors : ['#cbd5e1']);
+                return;
+            }
             chartVolumeInstance = new Chart(volCanvas.getContext('2d'), {
                 type: 'bar',
                 data: { labels: volLabels.length ? volLabels : ['Sem dados'], datasets: [{ label: 'Volume (m³)', data: volData.length ? volData : [0], backgroundColor: volColors.length ? volColors : ['#cbd5e1'], borderRadius: 8, maxBarThickness: 48 }] },
